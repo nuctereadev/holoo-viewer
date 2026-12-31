@@ -4,7 +4,7 @@
 Holoo Backup Viewer Pro - داشبورد نمایش اطلاعات فایل پشتیبان هلو
 اجرا: python app.py  ->  http://127.0.0.1:8765
 """
-import csv, io, json, os, re, shutil, subprocess, threading, time, webbrowser, zipfile
+import base64, csv, gzip, io, json, os, re, shutil, subprocess, threading, time, webbrowser, zipfile
 from collections import defaultdict
 from decimal import Decimal, InvalidOperation
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
@@ -18,7 +18,7 @@ IS_VERCEL = bool(os.environ.get("VERCEL"))
 WORK = Path("/tmp/holoo-work") if IS_VERCEL else (BASE / "work")
 META_FILE = WORK / "meta.json"
 PORT = 8765
-STATE = {"tables": {}, "file": None, "edits": []}
+STATE = {"tables": {}, "base_tables": {}, "file": None, "edits": []}
 EDITS_FILE = Path("/tmp/holoo-edits.json") if IS_VERCEL else (BASE / "edits.json")
 LOCK = threading.RLock()
 
@@ -169,11 +169,87 @@ def _load_meta():
         return "backup.bak (بارگذاری خودکار)"
     return "پشتیبان استخراج‌شده"
 
+def _snapshot_tables(tables):
+    return {
+        k: {"path": v.get("path", ""), "cols": list(v.get("cols") or []),
+            "rows": [dict(r) for r in (v.get("rows") or [])]}
+        for k, v in tables.items()
+    }
+
+def _make_snapshot_b64():
+    with LOCK:
+        src_tables = STATE["base_tables"] or STATE["tables"]
+        snap = {
+            "file": STATE["file"],
+            "edits": list(STATE["edits"]),
+            "tables": {k: {"cols": list(v.get("cols") or []), "rows": v.get("rows") or []}
+                       for k, v in src_tables.items()},
+        }
+    raw = json.dumps(snap, ensure_ascii=False, separators=(",", ":")).encode("utf-8")
+    return base64.b64encode(gzip.compress(raw, compresslevel=6)).decode("ascii")
+
+def _build_bundle(include_snapshot=True):
+    with LOCK:
+        out = {
+            "file": STATE["file"],
+            "tables": len(STATE["tables"]),
+            "rows": sum(len(t["rows"]) for t in STATE["tables"].values()),
+            "edits": len(STATE["edits"]),
+            "dashboard": dashboard(),
+            "customers": customers(),
+            "invoices": invoices(),
+            "accounts": accounts(),
+            "tablesList": [{"name": n, "rows": len(t["rows"])}
+                           for n, t in sorted(STATE["tables"].items(), key=lambda x: -len(x[1]["rows"]))],
+            "editsList": list(STATE["edits"]),
+        }
+        if include_snapshot:
+            out["snapshot_gz_b64"] = _make_snapshot_b64()
+        return out
+
+def restore_snapshot(payload):
+    b64 = payload.get("snapshot_gz_b64") if isinstance(payload, dict) else None
+    if b64:
+        raw = gzip.decompress(base64.b64decode(b64))
+        snap = json.loads(raw.decode("utf-8"))
+    elif isinstance(payload, dict) and isinstance(payload.get("tables"), dict):
+        snap = payload
+    else:
+        raise ValueError("داده بازیابی نامعتبر است")
+    raw_tables = snap.get("tables") or {}
+    if not raw_tables:
+        raise ValueError("جدولی در فایل کش‌شده وجود ندارد")
+    clean_tables = {
+        k: {"path": "", "cols": list(v.get("cols") or []),
+            "rows": [dict(r) for r in (v.get("rows") or [])]}
+        for k, v in raw_tables.items()
+    }
+    with LOCK:
+        STATE["base_tables"] = _snapshot_tables(clean_tables)
+        STATE["tables"] = clean_tables
+        STATE["file"] = snap.get("file") or "پشتیبان کش‌شده"
+        edits = snap.get("edits")
+        if isinstance(edits, list):
+            STATE["edits"] = edits
+            try:
+                _save_edits()
+            except Exception:
+                pass
+        _reapply_edits()
+        return {
+            "ok": True,
+            "file": STATE["file"],
+            "tables": len(STATE["tables"]),
+            "rows": sum(len(t["rows"]) for t in STATE["tables"].values()),
+            "edits": len(STATE["edits"]),
+        }
+
 def init_state():
     with LOCK:
         if (WORK / "export").exists():
             tables = load_tables(WORK / "export")
             if tables:
+                STATE["base_tables"] = _snapshot_tables(tables)
                 STATE["tables"] = tables
                 STATE["file"] = _load_meta()
                 _reapply_edits()
@@ -214,11 +290,14 @@ def process_backup(data, filename):
         raise RuntimeError("جدولی استخراج نشد:\n" + (r.stdout + r.stderr)[-1500:])
     _save_meta(filename)
     with LOCK:
+        STATE["base_tables"] = _snapshot_tables(tables)
         STATE["tables"] = tables
         STATE["file"] = filename
         _reapply_edits()
+        bundle = _build_bundle(include_snapshot=True)
         return {"file": filename, "tables": len(tables),
-                "rows": sum(len(t["rows"]) for t in tables.values())}
+                "rows": sum(len(t["rows"]) for t in tables.values()),
+                "bundle": bundle}
 
 def rows_of(name):
     t = STATE["tables"].get(name)
@@ -604,9 +683,13 @@ def _reload_from_disk():
     if (WORK / "export").exists():
         tables = load_tables(WORK / "export")
         if tables:
+            STATE["base_tables"] = _snapshot_tables(tables)
             STATE["tables"] = tables
             if not STATE["file"]:
                 STATE["file"] = _load_meta()
+            return
+    if STATE["base_tables"]:
+        STATE["tables"] = _snapshot_tables(STATE["base_tables"])
 
 class Handler(BaseHTTPRequestHandler):
     def log_message(self, *a):
@@ -646,13 +729,22 @@ class Handler(BaseHTTPRequestHandler):
                     "rows": sum(len(t["rows"]) for t in STATE["tables"].values()),
                     "edits": len(STATE["edits"]),
                 })
+        elif u.path == "/api/bundle":
+            with LOCK:
+                if not STATE["tables"]:
+                    return self.send_json({"error": "پشتیبان بارگذاری نشده است", "code": "NO_BACKUP"}, 409)
+            self.send_json(_build_bundle(include_snapshot=True))
         elif u.path == "/api/dashboard":
             self.send_json(dashboard())
         elif u.path == "/api/customers":
             self.send_json(customers())
         elif u.path == "/api/ledger":
+            if not STATE["tables"]:
+                return self.send_json({"error": "پشتیبان بارگذاری نشده است", "code": "NO_BACKUP"}, 409)
             self.send_json(ledger(g("code")))
         elif u.path == "/api/statement":
+            if not STATE["tables"]:
+                return self.send_json({"error": "پشتیبان بارگذاری نشده است", "code": "NO_BACKUP"}, 409)
             code = clean_str(g("code"))
             cust = next((c for c in customers() if c["sarfasl"] == code), None)
             if not cust:
@@ -668,6 +760,8 @@ class Handler(BaseHTTPRequestHandler):
         elif u.path == "/api/invoices":
             self.send_json(invoices())
         elif u.path == "/api/invoice-items":
+            if not STATE["tables"]:
+                return self.send_json({"error": "پشتیبان بارگذاری نشده است", "code": "NO_BACKUP"}, 409)
             self.send_json(invoice_items(g("code"), g("type")))
         elif u.path == "/api/accounts":
             self.send_json(accounts())
@@ -686,13 +780,19 @@ class Handler(BaseHTTPRequestHandler):
             self.send_header("Content-Length", str(len(data)))
             self.end_headers(); self.wfile.write(data)
         elif u.path == "/api/search":
+            if not STATE["tables"]:
+                return self.send_json({"error": "پشتیبان بارگذاری نشده است", "code": "NO_BACKUP"}, 409)
             self.send_json(global_search(g("q")) if g("q") else [])
         elif u.path == "/api/tables":
             with LOCK:
+                if not STATE["tables"]:
+                    return self.send_json({"error": "پشتیبان بارگذاری نشده است", "code": "NO_BACKUP"}, 409)
                 self.send_json([{"name": n, "rows": len(t["rows"])}
                                 for n, t in sorted(STATE["tables"].items(), key=lambda x: -len(x[1]["rows"]))])
         elif u.path == "/api/table":
             with LOCK:
+                if not STATE["tables"]:
+                    return self.send_json({"error": "پشتیبان بارگذاری نشده است", "code": "NO_BACKUP"}, 409)
                 t = STATE["tables"].get(g("name"))
                 if not t:
                     return self.send_json({"error": "جدول پیدا نشد"}, 404)
@@ -734,7 +834,7 @@ class Handler(BaseHTTPRequestHandler):
 
     def do_POST(self):
         path = urlparse(self.path).path
-        if path in ("/api/edit", "/api/undo-edit", "/api/clear-edits"):
+        if path in ("/api/restore", "/api/edit", "/api/undo-edit", "/api/clear-edits"):
             try:
                 length = int(self.headers.get("Content-Length") or 0)
             except ValueError:
@@ -744,8 +844,13 @@ class Handler(BaseHTTPRequestHandler):
             except json.JSONDecodeError:
                 return self.send_json({"error": "فرمت JSON نامعتبر است"}, 400)
             try:
+                if path == "/api/restore":
+                    return self.send_json(restore_snapshot(body))
+                if not STATE["tables"]:
+                    return self.send_json({"error": "پشتیبان بارگذاری نشده است", "code": "NO_BACKUP"}, 409)
                 if path == "/api/edit":
-                    return self.send_json({"ok": True, "edit": _apply_edit(body)})
+                    ed = _apply_edit(body)
+                    return self.send_json({"ok": True, "edit": ed, "bundle": _build_bundle(include_snapshot=True)})
                 if path == "/api/undo-edit":
                     with LOCK:
                         if STATE["edits"]:
@@ -753,12 +858,12 @@ class Handler(BaseHTTPRequestHandler):
                             _save_edits()
                             _reload_from_disk()
                             _reapply_edits()
-                        return self.send_json({"ok": True, "edits": len(STATE["edits"])})
+                        return self.send_json({"ok": True, "edits": len(STATE["edits"]), "bundle": _build_bundle(include_snapshot=True)})
                 with LOCK:
                     STATE["edits"] = []
                     _save_edits()
                     _reload_from_disk()
-                    return self.send_json({"ok": True})
+                    return self.send_json({"ok": True, "bundle": _build_bundle(include_snapshot=True)})
             except Exception as e:
                 return self.send_json({"error": str(e)}, 400)
         if path != "/api/upload":

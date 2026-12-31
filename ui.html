@@ -337,10 +337,13 @@ canvas{width:100%;height:260px;display:block}
  <div class="card upload" id="drop">
   <div class="upload-mini">
    <div class="mini-badge"><span class="mini-dot"></span><span id="miniStatus"></span></div>
-   <button class="btn ghost small" onclick="toggleUpload(true)">
-    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M12 15V3m0 0 4 4m-4-4-4 4"/><path d="M4 17v2a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-2"/></svg>
-    تغییر فایل پشتیبان
-   </button>
+   <div style="display:flex;gap:8px;flex-wrap:wrap">
+    <button class="btn ghost small hidden" id="clearCacheBtn" onclick="clearBrowserCache()" title="حذف نسخه کش‌شده از این مرورگر">حذف کش مرورگر</button>
+    <button class="btn ghost small" onclick="toggleUpload(true)">
+     <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M12 15V3m0 0 4 4m-4-4-4 4"/><path d="M4 17v2a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-2"/></svg>
+     تغییر فایل پشتیبان
+    </button>
+   </div>
   </div>
   <div class="upload-full">
    <input type="file" id="file" accept=".bak,.zip,application/zip,application/octet-stream" hidden onchange="onFilePick()">
@@ -654,9 +657,110 @@ const drop=$('drop');
  }
 }));
 
+let CACHED_BUNDLE=null,RESTORE_PROMISE=null,EDITS_CACHE=null;
+function idbOpen(){
+ return new Promise((res,rej)=>{
+  if(!('indexedDB' in window))return rej(new Error('no idb'));
+  const rq=indexedDB.open('holoo_viewer_db',1);
+  rq.onupgradeneeded=()=>{if(!rq.result.objectStoreNames.contains('cache'))rq.result.createObjectStore('cache');};
+  rq.onsuccess=()=>res(rq.result);
+  rq.onerror=()=>rej(rq.error);
+ });
+}
+async function idbGet(key){
+ try{
+  const db=await idbOpen();
+  return await new Promise((res,rej)=>{
+   const rq=db.transaction('cache','readonly').objectStore('cache').get(key);
+   rq.onsuccess=()=>res(rq.result||null);
+   rq.onerror=()=>rej(rq.error);
+  });
+ }catch(_){return null;}
+}
+async function idbSet(key,val){
+ try{
+  const db=await idbOpen();
+  await new Promise((res,rej)=>{
+   const tx=db.transaction('cache','readwrite');
+   tx.objectStore('cache').put(val,key);
+   tx.oncomplete=()=>res();
+   tx.onerror=()=>rej(tx.error);
+  });
+  return true;
+ }catch(_){return false;}
+}
+async function idbDel(key){
+ try{
+  const db=await idbOpen();
+  await new Promise((res,rej)=>{
+   const tx=db.transaction('cache','readwrite');
+   tx.objectStore('cache').delete(key);
+   tx.oncomplete=()=>res();
+   tx.onerror=()=>rej(tx.error);
+  });
+ }catch(_){}
+}
+async function saveBundleCache(b){
+ if(!b||!b.snapshot_gz_b64)return;
+ CACHED_BUNDLE={...b,savedAt:Date.now()};
+ const ok=await idbSet('latest',CACHED_BUNDLE);
+ $('clearCacheBtn').classList.toggle('hidden',!ok);
+}
+async function clearBrowserCache(){
+ await idbDel('latest');
+ CACHED_BUNDLE=null;
+ $('clearCacheBtn').classList.add('hidden');
+ if($('miniStatus').textContent.includes('کش مرورگر')){
+  $('miniStatus').textContent=$('miniStatus').textContent.replace(' (ذخیره‌شده در کش مرورگر)','');
+ }
+ toast('کش مرورگر پاک شد');
+}
+async function restoreServer(b64){
+ if(!b64)return false;
+ if(!RESTORE_PROMISE){
+  RESTORE_PROMISE=(async()=>{
+   try{
+    const r=await fetch('/api/restore',{method:'POST',headers:{'Content-Type':'application/json'},
+     body:JSON.stringify({snapshot_gz_b64:b64})});
+    return r.ok;
+   }catch(_){return false;}
+   finally{RESTORE_PROMISE=null;}
+  })();
+ }
+ return RESTORE_PROMISE;
+}
+async function apiFetch(url,opts){
+ let r=await fetch(url,opts);
+ if(r.status===409&&CACHED_BUNDLE&&CACHED_BUNDLE.snapshot_gz_b64){
+  const ok=await restoreServer(CACHED_BUNDLE.snapshot_gz_b64);
+  if(ok)r=await fetch(url,opts);
+ }
+ return r;
+}
+function applyBundle(b,infoText){
+ DASH=b.dashboard; CUST=b.customers; INV=b.invoices; ACC=b.accounts;
+ EDITS_CACHE=b.editsList||[];
+ const ts=b.tablesList||[];
+ $('tsel').innerHTML=ts.map(t=>`<option value="${escAttr(t.name)}">${esc(t.name)} (${t.rows.toLocaleString('en-US')})</option>`).join('');
+ $('miniStatus').textContent=infoText;
+ $('status').textContent=infoText;
+ $('upProg').classList.add('hidden');
+ $('app').classList.remove('hidden');
+ toggleUpload(false);
+ rerender();
+ renderEdits();
+}
+
 async function populateAfterLoad(infoText){
+ const r=await apiFetch('/api/bundle');
+ if(r.ok){
+  const b=await r.json();
+  await saveBundleCache(b);
+  applyBundle(b,infoText+' (ذخیره‌شده در کش مرورگر)');
+  return;
+ }
  await loadAll();
- const ts=await (await fetch('/api/tables')).json();
+ const ts=await (await apiFetch('/api/tables')).json();
  $('tsel').innerHTML=ts.map(t=>`<option value="${escAttr(t.name)}">${esc(t.name)} (${t.rows.toLocaleString('en-US')})</option>`).join('');
  $('miniStatus').textContent=infoText;
  $('status').textContent=infoText;
@@ -668,14 +772,26 @@ async function populateAfterLoad(infoText){
 }
 
 async function init(){
+ const cached=await idbGet('latest');
+ if(cached){
+  CACHED_BUNDLE=cached;
+  $('clearCacheBtn').classList.remove('hidden');
+ }
  try{
   const st=await (await fetch('/api/status')).json();
   if(st.loaded){
    const info=`پشتیبان فعال: ${st.file||'پشتیبان قبلی'} — ${st.tables} جدول، ${st.rows.toLocaleString('en-US')} ردیف`;
    await populateAfterLoad(info);
    show('dash');
+   return;
   }
  }catch(_){}
+ if(cached&&cached.dashboard){
+  const info=`پشتیبان کش‌شده: ${cached.file||'پشتیبان قبلی'} — ${cached.tables} جدول، ${cached.rows.toLocaleString('en-US')} ردیف (ذخیره‌شده در کش مرورگر)`;
+  applyBundle(cached,info);
+  show('dash');
+  restoreServer(cached.snapshot_gz_b64);
+ }
 }
 init();
 
@@ -714,10 +830,15 @@ function upload(){
   }
   fill.style.width='100%'; pct.textContent='100%';
   try{
-   const info=`فایل خوانده شد: ${j.file} — ${j.tables} جدول، ${j.rows.toLocaleString('en-US')} ردیف`;
+   const info=`فایل خوانده شد: ${j.file} — ${j.tables} جدول، ${j.rows.toLocaleString('en-US')} ردیف (ذخیره‌شده در کش مرورگر)`;
    LEDGER=[];LEDGER_NAME='';LEDGER_CODE='';$('ledgerCard').classList.add('hidden');
-   await populateAfterLoad(info);
-   show('dash'); toast('فایل پشتیبان خوانده شد');
+   if(j.bundle){
+    await saveBundleCache(j.bundle);
+    applyBundle(j.bundle,info);
+   }else{
+    await populateAfterLoad(info);
+   }
+   show('dash'); toast('فایل پشتیبان خوانده و در مرورگر ذخیره شد');
   }catch(e){prog.classList.add('hidden');showUploadErr(e.message);}
  };
  xhr.onerror=()=>{btn.disabled=false;prog.classList.add('hidden');showUploadErr('ارتباط با سرور برقرار نشد.');};
@@ -725,7 +846,7 @@ function upload(){
 }
 async function loadAll(){
  [DASH,CUST,INV,ACC]=await Promise.all(
-  ['dashboard','customers','invoices','accounts'].map(x=>fetch('/api/'+x).then(r=>r.json())));
+  ['dashboard','customers','invoices','accounts'].map(x=>apiFetch('/api/'+x).then(r=>r.json())));
 }
 function rerender(){if(!DASH)return;renderDash();renderCust();renderInv();renderAcc();
  if(LEDGER.length){renderLedgerSummary();renderLedger();}}
@@ -896,7 +1017,7 @@ async function openLedger(code){
  await ledger(code,c.name);
 }
 async function ledger(code,name){
- LEDGER=await (await fetch('/api/ledger?code='+encodeURIComponent(code))).json();
+ LEDGER=await (await apiFetch('/api/ledger?code='+encodeURIComponent(code))).json();
  LEDGER_NAME=name;LEDGER_CODE=code;
  $('ledgerCard').classList.remove('hidden');
  $('ledgerTitle').textContent='صورت‌حساب '+name;
@@ -993,7 +1114,7 @@ function exportInv(){
 }
 async function invItems(code,type,num){
  const f=INV.find(x=>x.code===code&&x.type===type);
- const items=await (await fetch(`/api/invoice-items?code=${encodeURIComponent(code)}&type=${encodeURIComponent(type)}`)).json();
+ const items=await (await apiFetch(`/api/invoice-items?code=${encodeURIComponent(code)}&type=${encodeURIComponent(type)}`)).json();
  const total=items.reduce((s,i)=>s+Number(i.total),0);
  const hasNames=items.some(i=>i.art_name);
  openModal(`فاکتور ${type==='F'?'فروش':'خرید'} شماره ${num}`,
@@ -1024,7 +1145,7 @@ async function doSearch(){
  const q=$('sq').value.trim(); if(!q)return;
  $('sres').innerHTML='<p class="muted">در حال جستجو...</p>';
  try{
-  const res=await (await fetch('/api/search?q='+encodeURIComponent(q))).json();
+  const res=await (await apiFetch('/api/search?q='+encodeURIComponent(q))).json();
   $('sres').innerHTML=res.length?res.map(r=>
    `<div class="toolbar" style="margin:14px 0 8px"><h2 style="font-size:17px;margin:0">جدول ${esc(r.table)} — ${r.count} نتیجه</h2>
     <span class="sp"></span>
@@ -1048,7 +1169,7 @@ async function loadTable(p){
  page=Math.max(1,p);
  const q=encodeURIComponent($('tq').value);
  try{
-  const r=await fetch(`/api/table?name=${encodeURIComponent(name)}&q=${q}&page=${page}`);
+  const r=await apiFetch(`/api/table?name=${encodeURIComponent(name)}&q=${q}&page=${page}`);
   const j=await r.json();
   if(!r.ok)throw new Error(j.error||'خطا در خواندن جدول');
   page=j.page;
@@ -1068,7 +1189,7 @@ async function printStatement(code,full){
  const c=CUST.find(x=>x.sarfasl===code);
  if(!c)return toast('اول فایل پشتیبان را بخوانید');
  const isCurrent=(code===LEDGER_CODE&&LEDGER.length);
- const all=isCurrent?LEDGER:await (await fetch('/api/ledger?code='+encodeURIComponent(code))).json();
+ const all=isCurrent?LEDGER:await (await apiFetch('/api/ledger?code='+encodeURIComponent(code))).json();
  const rows=(full&&isCurrent)?ledgerFiltered():all;
  const isFiltered=(rows.length!==all.length);
  const tAll=ledgerTotals(all),balAll=tAll.bed-tAll.bes;
@@ -1144,16 +1265,25 @@ async function saveModal(){
  try{await MODAL_SAVE();closeModal();await refreshAll();toast('تغییر ذخیره شد');}
  catch(e){$('modalMsg').textContent=e.message;}
 }
+async function syncEditBundle(j){
+ if(j&&j.bundle){
+  await saveBundleCache(j.bundle);
+  DASH=j.bundle.dashboard; CUST=j.bundle.customers; INV=j.bundle.invoices; ACC=j.bundle.accounts;
+  EDITS_CACHE=j.bundle.editsList||[];
+ }
+}
 async function postEdit(edit){
- const r=await fetch('/api/edit',{method:'POST',headers:{'Content-Type':'application/json'},
+ const r=await apiFetch('/api/edit',{method:'POST',headers:{'Content-Type':'application/json'},
   body:JSON.stringify(edit)});
  const j=await r.json();
  if(!r.ok)throw new Error(j.error||'خطا در ذخیره');
+ await syncEditBundle(j);
 }
 async function refreshAll(){
- await loadAll();rerender();
+ if(!EDITS_CACHE)await loadAll();
+ rerender();
  if(LEDGER_CODE){const c=CUST.find(x=>x.sarfasl===LEDGER_CODE);
-  if(c){LEDGER=await (await fetch('/api/ledger?code='+encodeURIComponent(c.sarfasl))).json();
+  if(c){LEDGER=await (await apiFetch('/api/ledger?code='+encodeURIComponent(c.sarfasl))).json();
    LEDGER_NAME=c.name;renderLedgerSummary();renderLedger();}}
  renderEdits();
 }
@@ -1227,18 +1357,20 @@ async function addLine(){
 }
 async function undoEdit(){
  try{
-  const r=await fetch('/api/undo-edit',{method:'POST',headers:{'Content-Type':'application/json'},body:'{}'});
+  const r=await apiFetch('/api/undo-edit',{method:'POST',headers:{'Content-Type':'application/json'},body:'{}'});
   const j=await r.json();
   if(!r.ok)throw new Error(j.error||'خطا در برگشت تغییر');
+  await syncEditBundle(j);
   await refreshAll();toast('آخرین تغییر برگشت داده شد');
  }catch(e){toast(e.message);}
 }
 async function clearEdits(){
  if(!confirm('همه تغییرات حذف و اطلاعات به حالت فایل اصلی برگردد؟'))return;
  try{
-  const r=await fetch('/api/clear-edits',{method:'POST',headers:{'Content-Type':'application/json'},body:'{}'});
+  const r=await apiFetch('/api/clear-edits',{method:'POST',headers:{'Content-Type':'application/json'},body:'{}'});
   const j=await r.json();
   if(!r.ok)throw new Error(j.error||'خطا در حذف تغییرات');
+  await syncEditBundle(j);
   await refreshAll();toast('همه تغییرات حذف شد');
  }catch(e){toast(e.message);}
 }
@@ -1260,7 +1392,7 @@ function formatEditDetail(e){
  return JSON.stringify(e);
 }
 async function renderEdits(){
- const edits=await (await fetch('/api/edits')).json();
+ const edits=EDITS_CACHE!==null?EDITS_CACHE:await (await apiFetch('/api/edits')).json();
  const names={invoice:'ویرایش فاکتور',line:'ویرایش ردیف سند',add_line:'افزودن سند',delete_line:'حذف ردیف سند'};
  $('editList').innerHTML=edits.length?'<div class="wrap"><table><thead><tr><th>ردیف</th><th>نوع تغییر</th><th>جزئیات</th><th>زمان</th></tr></thead><tbody>'+
   edits.map((e,i)=>`<tr><td>${i+1}</td><td>${names[e.kind]||esc(e.kind)}</td>
