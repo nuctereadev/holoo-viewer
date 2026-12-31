@@ -117,6 +117,8 @@ input:focus,select:focus{outline:2px solid var(--green2);outline-offset:1px;bord
 .btn:hover{filter:brightness(1.15)}
 .btn:disabled{opacity:.45;cursor:not-allowed;filter:none}
 .btn.green{background:linear-gradient(120deg,var(--green),var(--green2));color:#fff}
+.btn.clay{background:linear-gradient(120deg,var(--clay),var(--clay2));color:#fff}
+.btn.danger-outline{background:var(--clay-bg);color:var(--clay);border:1px solid rgba(179,64,42,.35)}
 .btn.ghost{background:var(--paper);color:var(--ink);border:1px solid var(--line2)}
 .btn.small{min-height:42px;padding:8px 16px;font-size:14.5px;border-radius:10px}
 .chips{display:flex;gap:8px;flex-wrap:wrap}
@@ -342,6 +344,10 @@ canvas{width:100%;height:260px;display:block}
     <button class="btn ghost small" onclick="toggleUpload(true)">
      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M12 15V3m0 0 4 4m-4-4-4 4"/><path d="M4 17v2a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-2"/></svg>
      تغییر فایل پشتیبان
+    </button>
+    <button class="btn danger-outline small" id="resetAllBtn" onclick="confirmReset()" title="حذف کامل اطلاعات و بازگشت به حالت اولیه">
+     <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 6h18M8 6V4h8v2m-9 0 1 14h8l1-14"/></svg>
+     حذف و ریست کامل
     </button>
    </div>
   </div>
@@ -1251,19 +1257,60 @@ async function printStatement(code,full){
 }
 
 /* ---------- ویرایش‌ها ---------- */
-let MODAL_SAVE=null;
-function openModal(title,bodyHtml,onSave,wide=false){
+let MODAL_SAVE=null,MODAL_SKIP_REFRESH=false,MODAL_TOAST='تغییر ذخیره شد';
+function openModal(title,bodyHtml,onSave,wide=false,opts={}){
  $('modalTitle').textContent=title;$('modalBody').innerHTML=bodyHtml;
  $('modalMsg').textContent='';MODAL_SAVE=onSave;
+ MODAL_SKIP_REFRESH=!!opts.skipRefresh;
+ MODAL_TOAST=opts.toast||'تغییر ذخیره شد';
+ const sb=$('modalSave');
+ sb.textContent=opts.saveLabel||'ذخیره تغییرات';
+ sb.className='btn '+(opts.danger?'clay':'green');
  $('modalBox').classList.toggle('wide',wide);
- $('modalSave').classList.toggle('hidden',!onSave);
+ sb.classList.toggle('hidden',!onSave);
  $('modal').classList.add('open');
 }
 function closeModal(){$('modal').classList.remove('open');}
 $('modal').addEventListener('click',e=>{if(e.target.id==='modal')closeModal();});
 async function saveModal(){
- try{await MODAL_SAVE();closeModal();await refreshAll();toast('تغییر ذخیره شد');}
- catch(e){$('modalMsg').textContent=e.message;}
+ try{
+  await MODAL_SAVE();
+  closeModal();
+  if(!MODAL_SKIP_REFRESH)await refreshAll();
+  if(MODAL_TOAST)toast(MODAL_TOAST);
+ }catch(e){$('modalMsg').textContent=e.message;}
+}
+function confirmReset(){
+ openModal(
+  'حذف و ریست کامل اطلاعات',
+  `<p style="margin:0 0 10px">آیا مطمئن هستید که می‌خواهید <b>همه اطلاعات موجود</b> را پاک کنید؟</p>
+   <ul style="margin:0;padding-inline-start:20px;color:var(--muted);font-size:14.5px">
+    <li>فایل پشتیبان بارگذاری‌شده و جدول‌های استخراج‌شده حذف می‌شوند.</li>
+    <li>کش ذخیره‌شده در این مرورگر پاک می‌شود.</li>
+    <li>تمام ویرایش‌ها و اسناد اضافه‌شده در برنامه حذف و ریست می‌شوند.</li>
+   </ul>`,
+  resetAllData,
+  false,
+  {saveLabel:'بله، همه چیز حذف شود',danger:true,skipRefresh:true,toast:'همه اطلاعات حذف و برنامه ریست شد'}
+ );
+}
+async function resetAllData(){
+ const r=await fetch('/api/reset',{method:'POST',headers:{'Content-Type':'application/json'},body:'{}'});
+ const j=await r.json().catch(()=>({}));
+ if(!r.ok)throw new Error(j.error||'خطا در حذف اطلاعات');
+ await idbDel('latest');
+ DASH=null;CUST=[];INV=[];ACC=[];LEDGER=[];LEDGER_NAME='';LEDGER_CODE='';
+ CACHED_BUNDLE=null;EDITS_CACHE=null;CHART_BARS=[];
+ $('app').classList.add('hidden');
+ $('ledgerCard').classList.add('hidden');
+ $('clearCacheBtn').classList.add('hidden');
+ $('tsel').innerHTML='';$('tt').innerHTML='';$('sres').innerHTML='';
+ $('editList').innerHTML='<p class="muted">هنوز تغییری ثبت نشده است.</p>';
+ $('miniStatus').textContent='';$('status').textContent='';
+ $('upProg').classList.add('hidden');
+ clearFile();
+ show('dash');
+ toggleUpload(true);
 }
 async function syncEditBundle(j){
  if(j&&j.bundle){

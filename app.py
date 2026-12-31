@@ -834,7 +834,7 @@ class Handler(BaseHTTPRequestHandler):
 
     def do_POST(self):
         path = urlparse(self.path).path
-        if path in ("/api/restore", "/api/edit", "/api/undo-edit", "/api/clear-edits"):
+        if path in ("/api/restore", "/api/reset", "/api/edit", "/api/undo-edit", "/api/clear-edits"):
             try:
                 length = int(self.headers.get("Content-Length") or 0)
             except ValueError:
@@ -846,6 +846,20 @@ class Handler(BaseHTTPRequestHandler):
             try:
                 if path == "/api/restore":
                     return self.send_json(restore_snapshot(body))
+                if path == "/api/reset":
+                    with LOCK:
+                        STATE["tables"] = {}
+                        STATE["base_tables"] = {}
+                        STATE["file"] = None
+                        STATE["edits"] = []
+                        if WORK.exists():
+                            shutil.rmtree(WORK, ignore_errors=True)
+                        try:
+                            if EDITS_FILE.exists():
+                                EDITS_FILE.unlink()
+                        except Exception:
+                            pass
+                    return self.send_json({"ok": True})
                 if not STATE["tables"]:
                     return self.send_json({"error": "پشتیبان بارگذاری نشده است", "code": "NO_BACKUP"}, 409)
                 if path == "/api/edit":
