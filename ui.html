@@ -59,13 +59,53 @@ main{flex:1;min-width:0;padding:26px 30px 44px;max-width:1380px;margin:0 auto;wi
  padding:22px;margin-bottom:20px;box-shadow:var(--shadow)}
 .card h2{font-size:19px;font-weight:900;margin:0 0 15px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .card h2 .hint{font-size:13px;color:var(--muted);font-weight:400}
-.upload{border:2px dashed var(--line2);text-align:center;padding:36px 22px;background:var(--paper)}
-.upload.compact{padding:14px 20px;text-align:right;border-style:solid;display:flex;align-items:center;justify-content:space-between;gap:14px;flex-wrap:wrap}
+.upload{text-align:center;padding:20px;background:var(--paper);transition:.2s}
+.upload-zone{border:2px dashed var(--line2);border-radius:14px;padding:30px 20px 24px;
+ background:var(--card);cursor:pointer;transition:.2s ease;position:relative}
+.upload-zone:hover,.upload.drag .upload-zone{border-color:var(--green);background:var(--green-bg)}
+.upload-ico{width:62px;height:62px;border-radius:18px;background:var(--green-bg);color:var(--green);
+ display:inline-grid;place-items:center;margin-bottom:12px;transition:transform .2s ease}
+.upload-ico svg{width:30px;height:30px}
+.upload-zone:hover .upload-ico,.upload.drag .upload-ico{transform:translateY(-3px) scale(1.04)}
+.upload .big{font-size:20px;font-weight:900;margin-bottom:4px}
+.upload .subhint{font-size:14px;color:var(--muted);margin:0 0 14px}
+.up-tags{display:flex;gap:7px;justify-content:center;flex-wrap:wrap;margin-bottom:16px}
+.up-tag{background:var(--paper);border:1px solid var(--line);border-radius:999px;
+ padding:3px 11px;font-size:12.5px;color:var(--muted);font-weight:700}
+.up-tag b{color:var(--ink);direction:ltr;unicode-bidi:embed}
+.file-pill{max-width:470px;margin:14px auto 0;padding:10px 12px;border-radius:12px;
+ border:1.5px solid var(--line2);background:var(--paper);display:flex;align-items:center;gap:10px;text-align:right}
+.file-pill .fp-ico{width:38px;height:38px;border-radius:10px;background:var(--green-bg);color:var(--green);
+ display:grid;place-items:center;flex-shrink:0}
+.file-pill .fp-ico svg{width:20px;height:20px}
+.file-pill .fp-info{flex:1;min-width:0}
+.file-pill .fp-name{font-weight:700;font-size:14.5px;white-space:nowrap;overflow:hidden;
+ text-overflow:ellipsis;direction:ltr;text-align:right}
+.file-pill .fp-meta{font-size:12.5px;color:var(--muted)}
+.file-pill .fp-clear{width:34px;height:34px;border-radius:9px;border:1px solid var(--line2);
+ background:var(--card);color:var(--muted);cursor:pointer;display:grid;place-items:center;flex-shrink:0}
+.file-pill .fp-clear:hover{color:var(--clay);border-color:var(--clay)}
+.up-actions{display:flex;gap:10px;justify-content:center;flex-wrap:wrap;margin-top:16px}
+.up-prog{max-width:470px;margin:14px auto 0;text-align:right}
+.up-prog-top{display:flex;justify-content:space-between;align-items:center;gap:8px;
+ font-size:13.5px;font-weight:700;margin-bottom:7px;color:var(--ink)}
+.up-prog-pct{color:var(--green);font-variant-numeric:tabular-nums;direction:ltr}
+.up-track{height:9px;border-radius:999px;background:var(--line);overflow:hidden}
+.up-fill{height:100%;width:0%;border-radius:999px;
+ background:linear-gradient(90deg,var(--green),var(--green2));transition:width .2s ease}
+.up-fill.ind{width:45%;animation:upInd 1.2s ease-in-out infinite}
+@keyframes upInd{0%{transform:translateX(120%)}100%{transform:translateX(-240%)}}
+.up-alert{max-width:470px;margin:14px auto 0;padding:11px 14px;border-radius:12px;
+ background:var(--clay-bg);border:1px solid rgba(179,64,42,.3);color:var(--clay);
+ font-size:13.5px;font-weight:700;display:flex;align-items:center;gap:9px;text-align:right}
+.up-alert svg{width:19px;height:19px;flex-shrink:0}
+.upload.compact{padding:13px 18px;text-align:right;display:flex;align-items:center;justify-content:space-between;gap:14px;flex-wrap:wrap}
 .upload.compact .upload-full{display:none}
 .upload .upload-mini{display:none}
 .upload.compact .upload-mini{display:flex;align-items:center;justify-content:space-between;gap:12px;width:100%;flex-wrap:wrap}
-.upload.drag{border-color:var(--green);background:var(--green-bg)}
-.upload .big{font-size:21px;font-weight:900}
+.mini-badge{display:flex;align-items:center;gap:10px;font-weight:700;font-size:14.5px;color:var(--ink)}
+.mini-dot{width:10px;height:10px;border-radius:50%;background:var(--green2);
+ box-shadow:0 0 0 4px var(--green-bg);flex-shrink:0}
 input,select,button{font-family:inherit;font-size:16px}
 input,select{padding:11px 14px;border:1.5px solid var(--line2);border-radius:12px;
  background:var(--card);color:var(--ink);min-height:48px;max-width:100%}
@@ -205,9 +245,10 @@ canvas{width:100%;height:260px;display:block}
  .card{padding:16px 14px;border-radius:15px;margin-bottom:15px}
  .card h2{font-size:17px}
  .grid2,.grid2eq{grid-template-columns:1fr;gap:0}
- .upload{padding:26px 15px}
- .upload input[type=file]{width:100%;margin-bottom:12px}
- .upload .btn{width:100%}
+ .upload{padding:14px}
+ .upload-zone{padding:24px 14px 20px}
+ .upload .big{font-size:18px}
+ .up-actions .btn{width:100%}
  .upload.compact{padding:12px 14px}
  .upload.compact .btn{width:auto}
  .kpis{display:flex;overflow-x:auto;scroll-snap-type:x mandatory;gap:12px;
@@ -295,17 +336,53 @@ canvas{width:100%;height:260px;display:block}
 
  <div class="card upload" id="drop">
   <div class="upload-mini">
-   <span id="miniStatus" class="muted" style="font-weight:700"></span>
-   <button class="btn ghost small" onclick="toggleUpload(true)">بارگذاری فایل جدید</button>
+   <div class="mini-badge"><span class="mini-dot"></span><span id="miniStatus"></span></div>
+   <button class="btn ghost small" onclick="toggleUpload(true)">
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M12 15V3m0 0 4 4m-4-4-4 4"/><path d="M4 17v2a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-2"/></svg>
+    تغییر فایل پشتیبان
+   </button>
   </div>
   <div class="upload-full">
-   <div class="big">فایل پشتیبان هلو را اینجا رها کنید</div>
-   <p class="muted">فایل .bak یا زیپ آن — بدون نیاز به اینترنت، روی همین کامپیوتر</p>
-   <input type="file" id="file">
-   <button class="btn green" onclick="upload()">خواندن فایل</button>
-   <button class="btn ghost hidden" id="cancelUpload" onclick="toggleUpload(false)">بستن</button>
-   <div id="status" class="muted" style="margin-top:10px"></div>
-   <div id="msg"></div>
+   <input type="file" id="file" accept=".bak,.zip,application/zip,application/octet-stream" hidden onchange="onFilePick()">
+   <div class="upload-zone" id="dropZone" onclick="if(!event.target.closest('.fp-clear'))$('file').click()">
+    <div class="upload-ico">
+     <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 14.9A7 7 0 1 1 15.7 8h1.8a4.5 4.5 0 0 1 2.5 8.2"/><path d="M12 12v9m0-9-3.5 3.5M12 12l3.5 3.5"/></svg>
+    </div>
+    <div class="big">فایل پشتیبان هلو را اینجا بکشید و رها کنید</div>
+    <p class="subhint">یا برای انتخاب از سیستم روی این کادر کلیک کنید</p>
+    <div class="up-tags">
+     <span class="up-tag">فرمت مجاز: <b>.bak</b></span>
+     <span class="up-tag">بکاپ فشرده: <b>.zip</b></span>
+     <span class="up-tag">پردازش کامل جدول‌های هلو</span>
+    </div>
+    <div class="file-pill hidden" id="filePill" onclick="event.stopPropagation()">
+     <div class="fp-ico"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8Z"/><path d="M14 2v6h6"/></svg></div>
+     <div class="fp-info">
+      <div class="fp-name" id="fileName"></div>
+      <div class="fp-meta" id="fileMeta"></div>
+     </div>
+     <button type="button" class="fp-clear" title="حذف انتخاب" aria-label="حذف انتخاب" onclick="clearFile(event)">✕</button>
+    </div>
+   </div>
+   <div class="up-actions">
+    <button type="button" class="btn ghost" onclick="$('file').click()">
+     <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M3 7a2 2 0 0 1 2-2h4l2 2h8a2 2 0 0 1 2 2v8a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2Z"/></svg>
+     انتخاب فایل
+    </button>
+    <button type="button" class="btn green" id="uploadBtn" onclick="upload()">
+     <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M5 12h14m-6-6 6 6-6 6"/></svg>
+     خواندن و نمایش اطلاعات
+    </button>
+    <button type="button" class="btn ghost hidden" id="cancelUpload" onclick="toggleUpload(false)">بستن</button>
+   </div>
+   <div class="up-prog hidden" id="upProg">
+    <div class="up-prog-top"><span id="status">در حال ارسال فایل...</span><span class="up-prog-pct" id="upPct">0%</span></div>
+    <div class="up-track"><div class="up-fill" id="upFill"></div></div>
+   </div>
+   <div class="up-alert hidden" id="msgBox">
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="12" cy="12" r="9"/><path d="M12 8v5m0 3h.01"/></svg>
+    <span id="msg"></span>
+   </div>
   </div>
  </div>
 
@@ -537,14 +614,44 @@ function show(v){
  if(v==='edits')renderEdits();
  window.scrollTo({top:0,behavior:'smooth'});
 }
+function fmtBytes(b){
+ if(!b)return '0 B';
+ if(b<1024)return b+' B';
+ if(b<1048576)return (b/1024).toFixed(1)+' KB';
+ return (b/1048576).toFixed(2)+' MB';
+}
+function showUploadErr(txt){
+ $('msg').textContent=txt||'';
+ $('msgBox').classList.toggle('hidden',!txt);
+}
+function onFilePick(){
+ const f=$('file').files[0];
+ showUploadErr('');
+ $('upProg').classList.add('hidden');
+ if(!f){$('filePill').classList.add('hidden');return;}
+ const ext=(f.name.split('.').pop()||'').toUpperCase()||'FILE';
+ $('fileName').textContent=f.name;
+ $('fileMeta').textContent=`حجم: ${fmtBytes(f.size)}  •  فرمت: ${ext}`;
+ $('filePill').classList.remove('hidden');
+}
+function clearFile(ev){
+ if(ev)ev.stopPropagation();
+ $('file').value='';
+ onFilePick();
+}
 function toggleUpload(open){
  $('drop').classList.toggle('compact',!open);
  $('cancelUpload').classList.toggle('hidden',!DASH||!open);
+ if(open)showUploadErr('');
 }
 const drop=$('drop');
 ['dragover','dragleave','drop'].forEach(e=>drop.addEventListener(e,ev=>{
  ev.preventDefault();drop.classList.toggle('drag',e==='dragover');
- if(e==='drop'&&ev.dataTransfer.files.length){$('file').files=ev.dataTransfer.files;upload();}
+ if(e==='drop'&&ev.dataTransfer.files.length){
+  $('file').files=ev.dataTransfer.files;
+  onFilePick();
+  upload();
+ }
 }));
 
 async function populateAfterLoad(infoText){
@@ -553,6 +660,7 @@ async function populateAfterLoad(infoText){
  $('tsel').innerHTML=ts.map(t=>`<option value="${escAttr(t.name)}">${esc(t.name)} (${t.rows.toLocaleString('en-US')})</option>`).join('');
  $('miniStatus').textContent=infoText;
  $('status').textContent=infoText;
+ $('upProg').classList.add('hidden');
  $('app').classList.remove('hidden');
  toggleUpload(false);
  rerender();
@@ -571,19 +679,49 @@ async function init(){
 }
 init();
 
-async function upload(){
+function upload(){
  const f=$('file').files[0]; if(!f)return toast('اول فایل پشتیبان را انتخاب کنید');
- $('status').textContent='در حال خواندن فایل، کمی صبر کنید...'; $('msg').textContent='';
+ showUploadErr('');
+ const btn=$('uploadBtn'); btn.disabled=true;
+ const prog=$('upProg'),fill=$('upFill'),pct=$('upPct'),st=$('status');
+ prog.classList.remove('hidden');
+ fill.classList.remove('ind'); fill.style.width='0%'; pct.textContent='0%';
+ st.textContent='در حال ارسال فایل...';
  const fd=new FormData(); fd.append('file',f);
- try{
-  const r=await fetch('/api/upload',{method:'POST',body:fd});
-  const j=await r.json();
-  if(!r.ok)throw new Error(j.error||'خطا در خواندن فایل');
-  const info=`فایل خوانده شد: ${j.file} — ${j.tables} جدول، ${j.rows.toLocaleString('en-US')} ردیف`;
-  LEDGER=[];LEDGER_NAME='';LEDGER_CODE='';$('ledgerCard').classList.add('hidden');
-  await populateAfterLoad(info);
-  show('dash'); toast('فایل پشتیبان خوانده شد');
- }catch(e){$('status').textContent='';$('msg').textContent=e.message;}
+ const xhr=new XMLHttpRequest();
+ xhr.open('POST','/api/upload');
+ xhr.upload.onprogress=ev=>{
+  if(!ev.lengthComputable)return;
+  const p=Math.min(100,Math.round(ev.loaded*100/ev.total));
+  fill.style.width=p+'%'; pct.textContent=p+'%';
+  if(p>=100){
+   fill.classList.add('ind');
+   pct.textContent='در حال پردازش';
+   st.textContent='در حال استخراج و خواندن جداول هلو، کمی صبر کنید...';
+  }
+ };
+ xhr.onload=async ()=>{
+  btn.disabled=false;
+  fill.classList.remove('ind');
+  let j=null;
+  try{j=JSON.parse(xhr.responseText||'{}');}catch(_){}
+  if(xhr.status<200||xhr.status>=300){
+   prog.classList.add('hidden');
+   const msg=xhr.status===413
+    ?'حجم فایل از سقف مجاز سرور بیشتر است (در پلن رایگان Vercel حداکثر ۴.۵ مگابایت است).'
+    :(j&&j.error)||`خطا در خواندن فایل (کد ${xhr.status})`;
+   return showUploadErr(msg);
+  }
+  fill.style.width='100%'; pct.textContent='100%';
+  try{
+   const info=`فایل خوانده شد: ${j.file} — ${j.tables} جدول، ${j.rows.toLocaleString('en-US')} ردیف`;
+   LEDGER=[];LEDGER_NAME='';LEDGER_CODE='';$('ledgerCard').classList.add('hidden');
+   await populateAfterLoad(info);
+   show('dash'); toast('فایل پشتیبان خوانده شد');
+  }catch(e){prog.classList.add('hidden');showUploadErr(e.message);}
+ };
+ xhr.onerror=()=>{btn.disabled=false;prog.classList.add('hidden');showUploadErr('ارتباط با سرور برقرار نشد.');};
+ xhr.send(fd);
 }
 async function loadAll(){
  [DASH,CUST,INV,ACC]=await Promise.all(
