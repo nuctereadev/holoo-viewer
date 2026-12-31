@@ -266,6 +266,35 @@ canvas{width:100%;height:260px;display:block}
  padding:6px 13px;cursor:pointer;font-family:inherit;font-weight:700;min-height:40px;font-size:14px}
 .editbtn:hover{background:var(--green-bg)}
 .editbtn.danger:hover{background:var(--clay-bg);color:var(--clay)}
+/* ---------- pagination & compact invoice details ---------- */
+.pager{display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap;
+ margin-top:12px;padding-top:10px;border-top:1px solid var(--line)}
+.pager:empty{display:none}
+.pager-info{font-size:12.5px;color:var(--muted);font-weight:700}
+.pager-btns{display:flex;align-items:center;gap:5px;flex-wrap:wrap}
+.pg-btn,.pg-num{min-width:34px;height:34px;padding:0 10px;border-radius:9px;border:1px solid var(--line2);
+ background:var(--card);color:var(--ink);font-family:inherit;font-size:13px;font-weight:700;cursor:pointer;
+ display:inline-flex;align-items:center;justify-content:center;transition:.15s}
+.pg-btn:hover:not(:disabled),.pg-num:hover{background:var(--paper);border-color:var(--green)}
+.pg-btn:disabled{opacity:.4;cursor:not-allowed}
+.pg-num.on{background:var(--green);border-color:var(--green);color:#fff}
+.pg-dots{color:var(--muted);padding:0 3px;font-size:12px}
+.inv-table .mob-sub,.recent-table .mob-sub{display:none}
+.inv-table .inv-acts{display:flex;gap:6px;align-items:center;justify-content:center}
+.inv-meta-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(130px,1fr));gap:8px;margin:0 0 12px}
+.inv-meta-cell{background:var(--paper);border:1px solid var(--line);border-radius:10px;padding:7px 10px}
+.inv-meta-cell .t{font-size:11.5px;color:var(--muted);font-weight:700}
+.inv-meta-cell .v{font-size:13.5px;font-weight:800;margin-top:2px;font-variant-numeric:tabular-nums}
+.items-wrap{max-height:46vh;border-radius:12px}
+.items-tbl{min-width:0!important;width:100%}
+.items-tbl th,.items-tbl td{padding:8px 8px;font-size:13px}
+.items-tbl td:first-child,.items-tbl th:first-child{position:static;background:inherit}
+.items-tbl th:first-child{background:var(--paper)}
+.items-tbl .it-name{white-space:normal;min-width:140px;line-height:1.45}
+.items-tbl .it-code{display:block;font-size:11px;color:var(--muted);font-weight:400;margin-top:1px}
+.items-tbl .it-cmt{white-space:normal;min-width:90px;font-size:12px;color:var(--muted)}
+.items-foot{display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap;
+ margin-top:12px;padding-top:10px;border-top:1px solid var(--line)}
 /* ---------- receipt preview modal ---------- */
 .inv-cards{display:none}
 .stmt-toolbar{display:flex;flex-direction:column;gap:9px;margin:6px 0 12px}
@@ -383,15 +412,35 @@ canvas{width:100%;height:260px;display:block}
  .cust-table .badge{padding:2px 6px;font-size:10.5px}
  .cust-table .editbtn{min-height:28px;padding:3px 7px;font-size:11px;border-radius:7px}
  #ledgerTitle{width:100%;margin-bottom:2px!important}
- .cust-cards{display:none!important}
- .inv-table{display:none}
- .inv-cards{display:block}
- .inv-cards .ccard{padding:11px 12px;margin-bottom:8px;border-radius:12px}
- .inv-cards .ccard .nm{font-size:14px}
- .inv-cards .ccard .bal{font-size:16.5px;margin:3px 0}
- .inv-cards .ccard .meta{font-size:11.5px}
- .inv-cards .ccard .acts{margin-top:8px;gap:6px}
- .inv-cards .ccard .acts .btn{min-height:34px;font-size:12px;padding:5px 8px}
+ .cust-cards,.inv-cards{display:none!important}
+ .inv-table table,.recent-table table{min-width:0;width:100%;table-layout:fixed}
+ .inv-table th:nth-child(2),.inv-table td:nth-child(2),
+ .inv-table th:nth-child(3),.inv-table td:nth-child(3),
+ .inv-table th:nth-child(6),.inv-table td:nth-child(6),
+ .recent-table th:nth-child(2),.recent-table td:nth-child(2),
+ .recent-table th:nth-child(3),.recent-table td:nth-child(3){display:none}
+ .inv-table th:nth-child(1),.inv-table td:nth-child(1){width:15%;text-align:center}
+ .inv-table th:nth-child(4),.inv-table td:nth-child(4){width:41%;white-space:normal}
+ .inv-table th:nth-child(5),.inv-table td:nth-child(5){width:26%;font-size:11.5px}
+ .inv-table th:nth-child(7),.inv-table td:nth-child(7){width:18%;text-align:center}
+ .recent-table th:nth-child(1),.recent-table td:nth-child(1){width:17%;text-align:center}
+ .recent-table th:nth-child(4),.recent-table td:nth-child(4){width:44%;white-space:normal}
+ .recent-table th:nth-child(5),.recent-table td:nth-child(5){width:21%;font-size:11.5px}
+ .recent-table th:nth-child(6),.recent-table td:nth-child(6){width:18%;font-size:11px}
+ .inv-table .cust-nm,.recent-table .cust-nm{display:block;font-size:12.5px;line-height:1.35;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+ .inv-table .mob-sub,.recent-table .mob-sub{display:block;font-size:10.5px;color:var(--muted);font-weight:400;line-height:1.3}
+ .inv-table .badge,.recent-table .badge{padding:2px 6px;font-size:10.5px}
+ .inv-table .inv-acts .btn-items-desk{display:none}
+ .inv-table .editbtn{min-height:28px;padding:3px 7px;font-size:11px;border-radius:7px}
+ .pager{gap:6px;margin-top:10px;padding-top:8px}
+ .pager-info{width:100%;text-align:center;font-size:11.5px}
+ .pager-btns{width:100%;justify-content:center}
+ .pg-btn,.pg-num{min-width:30px;height:30px;padding:0 8px;font-size:12px}
+ .inv-meta-grid{grid-template-columns:1fr 1fr;gap:6px}
+ .items-tbl th,.items-tbl td{padding:6px 5px;font-size:11.5px}
+ .items-tbl .it-name{min-width:100px}
+ .items-tbl .it-cmt{display:none}
+ .items-tbl th.it-cmt-h{display:none}
  .summary-strip{display:grid;grid-template-columns:1fr 1fr;gap:7px;margin-bottom:10px}
  .summary-strip .cell{padding:7px 9px;border-radius:10px}
  .summary-strip .cell .t{font-size:11px}
@@ -633,14 +682,14 @@ canvas{width:100%;height:260px;display:block}
     <div class="card"><h2>بزرگ‌ترین بستانکاران</h2><div id="topCreditors"></div></div>
    </div>
    <div class="card"><h2>آخرین فاکتورها <span class="hint">— برای دیدن اقلام روی فاکتور بزنید</span></h2>
-    <div class="wrap" id="recent"></div></div>
+    <div class="wrap recent-table" id="recent"></div></div>
   </section>
 
   <section id="v-cust" class="hidden">
    <div class="card">
     <div class="toolbar">
-     <input id="cq" placeholder="جستجوی نام طرف‌حساب..." oninput="renderCust()" style="min-width:240px">
-     <select id="csort" class="half-mob" onchange="renderCust()">
+     <input id="cq" placeholder="جستجوی نام طرف‌حساب..." oninput="custPage=1;renderCust()" style="min-width:240px">
+     <select id="csort" class="half-mob" onchange="custPage=1;renderCust()">
       <option value="bal">مرتب‌سازی: بزرگ‌ترین مانده</option>
       <option value="name">مرتب‌سازی: نام</option>
       <option value="docs">مرتب‌سازی: تعداد سند</option>
@@ -658,6 +707,7 @@ canvas{width:100%;height:260px;display:block}
      <th>نام طرف‌حساب</th><th>کد</th><th>سرفصل</th><th>اسناد</th>
      <th>جمع بدهکار</th><th>جمع بستانکار</th><th>مانده</th><th>وضعیت</th><th>عملیات</th>
     </tr></thead><tbody id="cust"></tbody></table></div>
+    <div class="pager" id="custPager"></div>
     <div class="cust-cards" id="custCards"></div>
    </div>
    <div class="card hidden" id="ledgerCard">
@@ -669,51 +719,53 @@ canvas{width:100%;height:260px;display:block}
     </div>
     <div class="summary-strip" id="ledgerSummary"></div>
     <div class="toolbar">
-     <input id="lq" placeholder="جستجو در شرح سند..." oninput="renderLedger()" style="min-width:200px">
-     <input id="lfrom" class="dt-half" placeholder="از تاریخ 1405/01/01" inputmode="numeric" oninput="renderLedger()">
-     <input id="lto" class="dt-half" placeholder="تا تاریخ 1405/12/29" inputmode="numeric" oninput="renderLedger()">
+     <input id="lq" placeholder="جستجو در شرح سند..." oninput="ledgerPage=1;renderLedger()" style="min-width:200px">
+     <input id="lfrom" class="dt-half" placeholder="از تاریخ 1405/01/01" inputmode="numeric" oninput="ledgerPage=1;renderLedger()">
+     <input id="lto" class="dt-half" placeholder="تا تاریخ 1405/12/29" inputmode="numeric" oninput="ledgerPage=1;renderLedger()">
      <span class="sp"></span><span class="muted" id="lsum"></span>
     </div>
     <div class="wrap"><table><thead><tr>
      <th>ردیف</th><th>شماره سند</th><th>تاریخ</th><th>شرح</th>
      <th>بدهکار</th><th>بستانکار</th><th>مانده</th><th>وضعیت</th><th>عملیات</th>
     </tr></thead><tbody id="ledger"></tbody></table></div>
+    <div class="pager" id="ledgerPager"></div>
    </div>
   </section>
 
   <section id="v-inv" class="hidden">
    <div class="card">
     <div class="toolbar">
-     <input id="iq" placeholder="جستجو: نام، شماره فاکتور..." oninput="invLimit=500;renderInv()" style="min-width:230px">
-     <input id="ifrom" class="dt-half" placeholder="از تاریخ 1405/01/01" inputmode="numeric" oninput="invLimit=500;renderInv()">
-     <input id="ito" class="dt-half" placeholder="تا تاریخ 1405/12/29" inputmode="numeric" oninput="invLimit=500;renderInv()">
-     <button class="btn ghost small" onclick="exportInv()">خروجی اکسل (CSV)</button>
+     <input id="iq" placeholder="جستجو: نام، شماره فاکتور..." oninput="invPage=1;renderInv()" style="min-width:220px">
+     <input id="ifrom" class="dt-half" placeholder="از تاریخ 1405/01/01" inputmode="numeric" oninput="invPage=1;renderInv()">
+     <input id="ito" class="dt-half" placeholder="تا تاریخ 1405/12/29" inputmode="numeric" oninput="invPage=1;renderInv()">
+     <button class="btn ghost small half-mob" onclick="exportInv()">خروجی اکسل (CSV)</button>
      <span class="sp"></span><span class="muted" id="isum"></span>
     </div>
     <div class="toolbar"><div class="chips" id="ifChips">
-     <button class="chip on" data-f="" onclick="setInvFilter(this)">خرید و فروش</button>
-     <button class="chip" data-f="F" onclick="setInvFilter(this)">فقط فروش</button>
-     <button class="chip clay" data-f="K" onclick="setInvFilter(this)">فقط خرید</button>
+     <button class="chip on" data-f="" onclick="setInvFilter(this)">همه</button>
+     <button class="chip" data-f="F" onclick="setInvFilter(this)">فروش</button>
+     <button class="chip clay" data-f="K" onclick="setInvFilter(this)">خرید</button>
+     <button class="chip" data-f="other" onclick="setInvFilter(this)">سایر</button>
     </div></div>
     <div class="wrap inv-table"><table><thead><tr>
      <th>نوع</th><th>شماره</th><th>تاریخ</th><th>طرف‌حساب</th>
-     <th>مبلغ کل</th><th>نقدی</th><th>چک</th><th>نسیه</th><th>تخفیف</th><th>عملیات</th>
+     <th>مبلغ کل</th><th>نسیه</th><th>عملیات</th>
     </tr></thead><tbody id="inv"></tbody></table></div>
-    <div class="inv-cards" id="invCards"></div>
-    <div id="invMore" style="margin-top:12px"></div>
+    <div class="pager" id="invPager"></div>
    </div>
   </section>
 
   <section id="v-acc" class="hidden">
    <div class="card">
     <div class="toolbar">
-     <input id="aq" placeholder="جستجوی سرفصل..." oninput="renderAcc()" style="min-width:240px">
+     <input id="aq" placeholder="جستجوی سرفصل..." oninput="accPage=1;renderAcc()" style="min-width:240px">
      <span class="sp"></span><span class="muted" id="asum"></span>
     </div>
     <div class="wrap"><table><thead><tr>
      <th>کد سرفصل</th><th>نام حساب</th><th>اسناد</th>
      <th>جمع بدهکار</th><th>جمع بستانکار</th><th>مانده</th><th>ماهیت</th>
     </tr></thead><tbody id="acc"></tbody></table></div>
+    <div class="pager" id="accPager"></div>
    </div>
   </section>
 
@@ -790,7 +842,9 @@ canvas{width:100%;height:260px;display:block}
 
 <script>
 let DASH=null,CUST=[],INV=[],ACC=[],LEDGER=[],LEDGER_NAME='',LEDGER_CODE='',page=1,view='dash';
-let custFilter='',invFilter='',invLimit=500,CHART_BARS=[];
+let custFilter='',invFilter='',CHART_BARS=[];
+let custPage=1,ledgerPage=1,invPage=1,accPage=1;
+const PAGE_SIZE=25;
 const $=id=>document.getElementById(id);
 const unit=()=>Number($('unit').value);
 const unitName=()=>unit()===10?'تومان':'ریال';
@@ -808,6 +862,42 @@ const normDate=s=>{
  const m=t.match(/^(\d{4})\/(\d{1,2})\/(\d{1,2})$/);
  return m?`${m[1]}/${m[2].padStart(2,'0')}/${m[3].padStart(2,'0')}`:t;
 };
+const normDateEnd=s=>{
+ const t=normDate(s);
+ const m=t.match(/^(\d{4})\/(\d{1,2})$/);
+ return m?`${m[1]}/${m[2].padStart(2,'0')}/31`:t;
+};
+function invTypeInfo(t){
+ const k=String(t||'').trim().toUpperCase();
+ if(k==='F')return {label:'فروش',badge:'g'};
+ if(k==='K')return {label:'خرید',badge:'a'};
+ if(k==='P')return {label:'پیش‌فاکتور',badge:'b'};
+ if(k==='BF'||k==='RF')return {label:'برگشت فروش',badge:'r'};
+ if(k==='BK'||k==='RK')return {label:'برگشت خرید',badge:'n'};
+ return {label:k||'سایر',badge:'n'};
+}
+function renderPager(elId,total,curPage,perPage,goFn){
+ const el=$(elId); if(!el)return;
+ const pages=Math.max(1,Math.ceil(total/perPage));
+ if(total<=perPage){el.innerHTML='';return;}
+ const p=Math.min(Math.max(1,curPage),pages);
+ const from=(p-1)*perPage+1,to=Math.min(total,p*perPage);
+ const nums=[];
+ const add=n=>{if(n>=1&&n<=pages&&!nums.includes(n))nums.push(n);};
+ add(1);
+ for(let i=p-1;i<=p+1;i++)add(i);
+ add(pages);
+ nums.sort((a,b)=>a-b);
+ let btns=`<button type="button" class="pg-btn" ${p<=1?'disabled':''} onclick="${goFn}(${p-1})">قبلی</button>`;
+ let prev=0;
+ for(const n of nums){
+  if(prev&&n-prev>1)btns+='<span class="pg-dots">...</span>';
+  btns+=`<button type="button" class="pg-num ${n===p?'on':''}" onclick="${goFn}(${n})">${n}</button>`;
+  prev=n;
+ }
+ btns+=`<button type="button" class="pg-btn" ${p>=pages?'disabled':''} onclick="${goFn}(${p+1})">بعدی</button>`;
+ el.innerHTML=`<span class="pager-info">نمایش ${from.toLocaleString('en-US')} تا ${to.toLocaleString('en-US')} از ${total.toLocaleString('en-US')} (صفحه ${p} از ${pages})</span><div class="pager-btns">${btns}</div>`;
+}
 function compactNum(n){
  const a=Math.abs(n);
  if(a>=1e9)return (n/1e9).toFixed(1).replace(/\.0$/,'')+'B';
@@ -1287,11 +1377,12 @@ window.addEventListener('resize',()=>{if(DASH&&view==='dash')drawChart(DASH.mont
 function invTable(rows){
  return `<table><thead><tr><th>نوع</th><th>شماره</th><th>تاریخ</th><th>طرف‌حساب</th>
  <th>مبلغ کل</th><th>نسیه</th></tr></thead><tbody>`+
- rows.map(f=>`<tr class="click" data-code="${escAttr(f.code)}" data-type="${escAttr(f.type)}" data-num="${escAttr(f.num)}"
+ rows.map(f=>{const ti=invTypeInfo(f.type);return `<tr class="click" data-code="${escAttr(f.code)}" data-type="${escAttr(f.type)}" data-num="${escAttr(f.num)}"
  onclick="invItems(this.dataset.code,this.dataset.type,this.dataset.num)">
- <td><span class="badge ${f.type==='F'?'g':'a'}">${f.type==='F'?'فروش':'خرید'}</span></td>
- <td>${esc(f.num)}</td><td>${esc(f.date)}</td><td>${esc(f.name)}</td>
- <td class="num"><b>${fmt(f.sum)}</b></td><td class="num">${fmt(f.nesieh)}</td></tr>`).join('')+
+ <td><span class="badge ${ti.badge}">${ti.label}</span></td>
+ <td>${esc(f.num)}</td><td>${esc(f.date)}</td>
+ <td><b class="cust-nm">${esc(f.name||'بدون نام')}</b><span class="mob-sub">#${esc(f.num)} • ${esc(f.date)}</span></td>
+ <td class="num"><b>${fmt(f.sum)}</b></td><td class="num">${fmt(f.nesieh)}</td></tr>`}).join('')+
  '</tbody></table>';
 }
 function statusBadge(b){
@@ -1299,7 +1390,7 @@ function statusBadge(b){
        :b<0?'<span class="badge r">بستانکار</span>'
        :'<span class="badge n">تسویه</span>';
 }
-function setCustFilter(btn){custFilter=btn.dataset.f;
+function setCustFilter(btn){custFilter=btn.dataset.f;custPage=1;
  document.querySelectorAll('#cfChips .chip').forEach(c=>c.classList.toggle('on',c===btn));renderCust();}
 function custRows(){
  const q=norm($('cq').value);
@@ -1311,18 +1402,23 @@ function custRows(){
  if(s==='docs')rows=[...rows].sort((a,b)=>b.docs-a.docs);
  return rows;
 }
+function goCustPage(p){custPage=p;renderCust();}
 function renderCust(){
  const rows=custRows();
+ const pages=Math.max(1,Math.ceil(rows.length/PAGE_SIZE));
+ custPage=Math.min(Math.max(1,custPage),pages);
+ const shown=rows.slice((custPage-1)*PAGE_SIZE,custPage*PAGE_SIZE);
  const sum=rows.reduce((s,c)=>s+Number(c.balance),0);
  $('csum').textContent=rows.length+' طرف‌حساب — مانده خالص: '+fmt(Math.abs(sum))+' '+unitName()+
   (sum>0?' (طلب ما)':sum<0?' (بدهی ما)':'');
- $('cust').innerHTML=rows.map(c=>{const b=Number(c.balance);
+ $('cust').innerHTML=shown.map(c=>{const b=Number(c.balance);
   return `<tr class="click" data-code="${escAttr(c.sarfasl)}" onclick="openLedger(this.dataset.code)">
   <td><b class="cust-nm">${esc(c.name)}</b><span class="mob-sub">کد ${esc(c.cust_code)} • ${c.docs} سند</span></td><td>${esc(c.cust_code)}</td><td>${esc(c.sarfasl)}</td><td>${c.docs}</td>
   <td class="num">${fmt(c.bed)}</td><td class="num">${fmt(c.bes)}</td>
   <td class="num ${b>=0?'pos':'neg'}">${fmt(Math.abs(b))}</td><td>${statusBadge(b)}</td>
   <td><button class="editbtn" data-code="${escAttr(c.sarfasl)}" onclick="event.stopPropagation();viewStatement(this.dataset.code,'recent')">رسید</button></td></tr>`}).join('')
   ||'<tr><td colspan="9" class="muted">طرف‌حسابی پیدا نشد.</td></tr>';
+ renderPager('custPager',rows.length,custPage,PAGE_SIZE,'goCustPage');
  $('custCards').innerHTML='';
 }
 async function openLedger(code){
@@ -1332,7 +1428,7 @@ async function openLedger(code){
 }
 async function ledger(code,name){
  LEDGER=await (await apiFetch('/api/ledger?code='+encodeURIComponent(code))).json();
- LEDGER_NAME=name;LEDGER_CODE=code;
+ LEDGER_NAME=name;LEDGER_CODE=code;ledgerPage=1;
  $('ledgerCard').classList.remove('hidden');
  $('ledgerTitle').textContent='صورت‌حساب '+name;
  renderLedgerSummary();renderLedger();
@@ -1356,14 +1452,18 @@ function renderLedgerSummary(){
   (c?cell('کد طرف‌حساب / سرفصل',c.cust_code+' / '+c.sarfasl):'');
 }
 function ledgerFiltered(){
- const q=norm($('lq').value),from=normDate($('lfrom').value),to=normDate($('lto').value);
+ const q=norm($('lq').value),from=normDate($('lfrom').value),to=normDateEnd($('lto').value);
  return LEDGER.map((r,i)=>({...r,_i:i})).filter(r=>
   (!q||norm(r.comment).includes(q)||norm(r.sanad).includes(q))&&(!from||r.date>=from)&&(!to||r.date<=to));
 }
+function goLedgerPage(p){ledgerPage=p;renderLedger();}
 function renderLedger(){
  const rows=ledgerFiltered();
+ const pages=Math.max(1,Math.ceil(rows.length/PAGE_SIZE));
+ ledgerPage=Math.min(Math.max(1,ledgerPage),pages);
+ const shown=rows.slice((ledgerPage-1)*PAGE_SIZE,ledgerPage*PAGE_SIZE);
  $('lsum').textContent=rows.length+' از '+LEDGER.length+' سند';
- $('ledger').innerHTML=rows.map(r=>{const b=Number(r.balance);
+ $('ledger').innerHTML=shown.map(r=>{const b=Number(r.balance);
   return `<tr><td>${r._i+1}</td><td>${esc(r.sanad)}</td><td>${esc(r.date)}</td><td>${esc(r.comment)}</td>
   <td class="num">${Number(r.bed)?fmt(r.bed):'-'}</td>
   <td class="num">${Number(r.bes)?fmt(r.bes):'-'}</td>
@@ -1372,6 +1472,7 @@ function renderLedger(){
   <td><button class="editbtn" data-sanad="${escAttr(r.sanad)}" data-idx="${escAttr(r.index)}" onclick="editLine(this.dataset.sanad,this.dataset.idx)">ویرایش</button>
   <button class="editbtn danger" data-sanad="${escAttr(r.sanad)}" data-idx="${escAttr(r.index)}" onclick="deleteLine(this.dataset.sanad,this.dataset.idx)">حذف</button></td></tr>`}).join('')
   ||'<tr><td colspan="9" class="muted">سندی با این فیلتر نیست.</td></tr>';
+ renderPager('ledgerPager',rows.length,ledgerPage,PAGE_SIZE,'goLedgerPage');
 }
 function downloadCSV(name,rows){
  const csv='\ufeff'+rows.map(r=>r.map(x=>`"${String(x??'').replace(/"/g,'""')}"`).join(',')).join('\n');
@@ -1392,79 +1493,101 @@ function exportCust(){
     Number(c.balance)>0?'بدهکار به ما':Number(c.balance)<0?'بستانکار':'تسویه'])]);
  toast('فایل طرف‌حساب‌ها دانلود شد');
 }
-function setInvFilter(btn){invFilter=btn.dataset.f;invLimit=500;
+function setInvFilter(btn){invFilter=btn.dataset.f;invPage=1;
  document.querySelectorAll('#ifChips .chip').forEach(c=>c.classList.toggle('on',c===btn));renderInv();}
 function invRows(){
- const q=norm($('iq').value),from=normDate($('ifrom').value),to=normDate($('ito').value);
- return INV.filter(x=>(!invFilter||x.type===invFilter)&&
+ const q=norm($('iq').value),from=normDate($('ifrom').value),to=normDateEnd($('ito').value);
+ return INV.filter(x=>(!invFilter||(invFilter==='other'?(x.type!=='F'&&x.type!=='K'):x.type===invFilter))&&
   (!q||norm(x.name).includes(q)||norm(x.num).includes(q)||norm(x.code).includes(q))&&
   (!from||x.date>=from)&&(!to||x.date<=to));
 }
+function goInvPage(p){invPage=p;renderInv();}
 function renderInv(){
  const rows=invRows();
- const shown=rows.slice(0,invLimit);
+ const pages=Math.max(1,Math.ceil(rows.length/PAGE_SIZE));
+ invPage=Math.min(Math.max(1,invPage),pages);
+ const shown=rows.slice((invPage-1)*PAGE_SIZE,invPage*PAGE_SIZE);
  $('isum').textContent=rows.length+' فاکتور — جمع: '+
   fmt(rows.reduce((s,x)=>s+Number(x.sum),0))+' '+unitName()+
   ' — نسیه: '+fmt(rows.reduce((s,x)=>s+Number(x.nesieh),0))+' '+unitName();
- $('inv').innerHTML=shown.map(x=>
-  `<tr class="click" data-code="${escAttr(x.code)}" data-type="${escAttr(x.type)}" data-num="${escAttr(x.num)}"
+ $('inv').innerHTML=shown.map(x=>{
+  const ti=invTypeInfo(x.type);
+  const nes=Number(x.nesieh);
+  return `<tr class="click" data-code="${escAttr(x.code)}" data-type="${escAttr(x.type)}" data-num="${escAttr(x.num)}"
    onclick="invItems(this.dataset.code,this.dataset.type,this.dataset.num)">
-  <td><span class="badge ${x.type==='F'?'g':'a'}">${x.type==='F'?'فروش':'خرید'}</span></td>
-  <td>${esc(x.num)}</td><td>${esc(x.date)}</td><td>${esc(x.name)}</td>
-  <td class="num"><b>${fmt(x.sum)}</b></td><td class="num">${fmt(x.naghd)}</td>
-  <td class="num">${fmt(x.check)}</td><td class="num">${fmt(x.nesieh)}</td>
-  <td class="num">${fmt(x.takhfif)}</td>
-  <td><button class="editbtn" data-code="${escAttr(x.code)}" data-type="${escAttr(x.type)}" onclick="event.stopPropagation();editInvoice(this.dataset.code,this.dataset.type)">ویرایش</button></td></tr>`).join('')
-  ||'<tr><td colspan="10" class="muted">فاکتوری با این فیلتر نیست.</td></tr>';
- $('invCards').innerHTML=shown.map(x=>
-  `<div class="ccard"><div class="top">
-   <span class="nm">${esc(x.name)}</span>
-   <span class="badge ${x.type==='F'?'g':'a'}">${x.type==='F'?'فروش':'خرید'} #${esc(x.num)}</span>
-  </div>
-  <div class="bal ${x.type==='F'?'pos':'neg'}">${fmt(x.sum)} <small style="font-size:12px;color:var(--muted)">${unitName()}</small></div>
-  <div class="meta">تاریخ: ${esc(x.date)} • نسیه: ${fmt(x.nesieh)} • نقدی: ${fmt(x.naghd)}</div>
-  <div class="acts">
-   <button class="btn green small" data-code="${escAttr(x.code)}" data-type="${escAttr(x.type)}" data-num="${escAttr(x.num)}" onclick="invItems(this.dataset.code,this.dataset.type,this.dataset.num)">مشاهده اقلام</button>
-   <button class="btn ghost small" data-code="${escAttr(x.code)}" data-type="${escAttr(x.type)}" onclick="editInvoice(this.dataset.code,this.dataset.type)">ویرایش</button>
-  </div></div>`).join('')||'<p class="muted">فاکتوری با این فیلتر نیست.</p>';
- $('invMore').innerHTML=rows.length>shown.length
-  ?`<button class="btn ghost small" onclick="invLimit=${rows.length};renderInv()">نمایش همه ${rows.length.toLocaleString('en-US')} فاکتور (اکنون ${shown.length} مورد نمایش داده می‌شود)</button>`
-  :'';
+  <td><span class="badge ${ti.badge}">${ti.label}</span></td>
+  <td>${esc(x.num)}</td><td>${esc(x.date)}</td>
+  <td><b class="cust-nm">${esc(x.name||'بدون نام')}</b><span class="mob-sub">#${esc(x.num)} • ${esc(x.date)}</span></td>
+  <td class="num"><b>${fmt(x.sum)}</b>${nes>0?`<span class="mob-sub" style="color:var(--clay)">نسیه: ${fmt(nes)}</span>`:''}</td>
+  <td class="num">${nes>0?`<span class="neg">${fmt(nes)}</span>`:'<span class="muted">تسویه</span>'}</td>
+  <td><div class="inv-acts">
+   <button class="editbtn btn-items-desk" data-code="${escAttr(x.code)}" data-type="${escAttr(x.type)}" data-num="${escAttr(x.num)}" onclick="event.stopPropagation();invItems(this.dataset.code,this.dataset.type,this.dataset.num)">اقلام</button>
+   <button class="editbtn" data-code="${escAttr(x.code)}" data-type="${escAttr(x.type)}" onclick="event.stopPropagation();editInvoice(this.dataset.code,this.dataset.type)">ویرایش</button>
+  </div></td></tr>`;}).join('')
+  ||'<tr><td colspan="7" class="muted">فاکتوری با این فیلتر نیست.</td></tr>';
+ renderPager('invPager',rows.length,invPage,PAGE_SIZE,'goInvPage');
 }
 function exportInv(){
  downloadCSV('فاکتورها.csv',
   [['نوع','شماره','تاریخ','طرف‌حساب','مبلغ کل (ریال)','نقدی','چک','نسیه','تخفیف','سند'],
-   ...invRows().map(x=>[x.type==='F'?'فروش':'خرید',x.num,x.date,x.name,x.sum,x.naghd,x.check,x.nesieh,x.takhfif,x.sanad])]);
+   ...invRows().map(x=>[invTypeInfo(x.type).label,x.num,x.date,x.name,x.sum,x.naghd,x.check,x.nesieh,x.takhfif,x.sanad])]);
  toast('فایل فاکتورها دانلود شد');
 }
 async function invItems(code,type,num){
  const f=INV.find(x=>x.code===code&&x.type===type);
- const items=await (await apiFetch(`/api/invoice-items?code=${encodeURIComponent(code)}&type=${encodeURIComponent(type)}`)).json();
+ const ti=invTypeInfo(type);
+ let items=[];
+ try{
+  const r=await apiFetch(`/api/invoice-items?code=${encodeURIComponent(code)}&type=${encodeURIComponent(type)}`);
+  const data=await r.json();
+  if(!r.ok)throw new Error(data.error||'خطا در خواندن اقلام فاکتور');
+  items=Array.isArray(data)?data:[];
+ }catch(e){return toast(e.message||'خطا در دریافت اقلام فاکتور');}
  const total=items.reduce((s,i)=>s+Number(i.total),0);
- const hasNames=items.some(i=>i.art_name);
- openModal(`فاکتور ${type==='F'?'فروش':'خرید'} شماره ${num}`,
-  (f?`<p class="muted" style="margin:0 0 10px">${esc(f.name)} — ${esc(f.date)} — مبلغ کل: <b>${fmt(f.sum)} ${unitName()}</b>
-   — نقدی ${fmt(f.naghd)} — چک ${fmt(f.check)} — نسیه ${fmt(f.nesieh)} — تخفیف ${fmt(f.takhfif)}</p>`:'')+
-  (items.length?`<div class="wrap" style="max-height:46vh"><table style="min-width:480px"><thead><tr>
-   <th>کد کالا</th>${hasNames?'<th>نام کالا</th>':''}<th>تعداد</th><th>قیمت واحد</th><th>جمع</th><th>توضیح</th></tr></thead><tbody>`+
-   items.map(i=>`<tr><td>${esc(i.art)}</td>${hasNames?`<td>${esc(i.art_name||'-')}</td>`:''}
+ const metaCell=(t,v,cls='')=>`<div class="inv-meta-cell"><div class="t">${t}</div><div class="v ${cls}">${v}</div></div>`;
+ const metaHtml=f?`<div class="inv-meta-grid">
+  ${metaCell('طرف‌حساب',esc(f.name||'بدون نام'))}
+  ${metaCell('تاریخ',esc(f.date||'-'))}
+  ${metaCell('مبلغ کل ('+unitName()+')',fmt(f.sum),'pos')}
+  ${metaCell('نسیه ('+unitName()+')',Number(f.nesieh)>0?fmt(f.nesieh):'تسویه',Number(f.nesieh)>0?'neg':'')}
+  ${Number(f.naghd)>0?metaCell('نقدی',fmt(f.naghd)):''}
+  ${Number(f.check)>0?metaCell('چک',fmt(f.check)):''}
+  ${Number(f.takhfif)>0?metaCell('تخفیف',fmt(f.takhfif)):''}
+ </div>`:'';
+ const tblHtml=items.length?`<div class="wrap items-wrap"><table class="items-tbl"><thead><tr>
+  <th>ردیف</th><th>نام کالا</th><th>تعداد</th><th>قیمت واحد</th><th>جمع</th><th class="it-cmt-h">توضیح</th></tr></thead><tbody>`+
+  items.map((i,idx)=>{
+   const nm=i.art_name||i.comment||(i.art?'کد '+i.art:'-');
+   const cmt=(i.comment&&i.comment!==nm)?i.comment:'-';
+   return `<tr><td>${idx+1}</td>
+   <td class="it-name"><b>${esc(nm)}</b>${i.art?`<span class="it-code">کد کالا: ${esc(i.art)}</span>`:''}</td>
    <td class="num">${Number(i.qty).toLocaleString('en-US')}</td>
-   <td class="num">${fmt(i.price)}</td><td class="num">${fmt(i.total)}</td>
-   <td>${esc(i.comment)}</td></tr>`).join('')+
-   `</tbody></table></div><p style="margin:10px 0 0">جمع اقلام: <b>${fmt(total)} ${unitName()}</b></p>`
-   :'<p class="muted">قلمی برای این فاکتور ثبت نشده است.</p>'),
-  null,true);
+   <td class="num">${fmt(i.price)}</td><td class="num"><b>${fmt(i.total)}</b></td>
+   <td class="it-cmt">${esc(cmt)}</td></tr>`;
+  }).join('')+
+  `</tbody></table></div><div class="items-foot">
+   <span>تعداد اقلام: <b>${items.length}</b> — جمع اقلام: <b>${fmt(total)} ${unitName()}</b></span>
+   ${f?`<button type="button" class="btn ghost small" data-code="${escAttr(f.code)}" data-type="${escAttr(f.type)}" onclick="closeModal();editInvoice(this.dataset.code,this.dataset.type)">ویرایش مبلغ فاکتور</button>`:''}
+  </div>`
+  :'<p class="muted">قلمی برای این فاکتور ثبت نشده است.</p>';
+ openModal(`فاکتور ${ti.label} شماره ${num}`,metaHtml+tblHtml,null,true);
 }
+function goAccPage(p){accPage=p;renderAcc();}
 function renderAcc(){
  const q=norm($('aq').value);
  const rows=ACC.filter(a=>!q||norm(a.name).includes(q)||norm(a.code).includes(q));
+ const pages=Math.max(1,Math.ceil(rows.length/PAGE_SIZE));
+ accPage=Math.min(Math.max(1,accPage),pages);
+ const shown=rows.slice((accPage-1)*PAGE_SIZE,accPage*PAGE_SIZE);
  $('asum').textContent=rows.length+' سرفصل';
- $('acc').innerHTML=rows.map(a=>{
+ $('acc').innerHTML=shown.map(a=>{
   const b=Number(a.balance);
   return `<tr><td>${esc(a.code)}</td><td>${esc(a.name)}</td><td>${a.docs}</td>
   <td class="num">${fmt(a.bed)}</td><td class="num">${fmt(a.bes)}</td>
   <td class="num ${b>=0?'pos':'neg'}">${fmt(Math.abs(b))}</td>
-  <td>${b>0?'<span class="badge g">بدهکار</span>':b<0?'<span class="badge r">بستانکار</span>':'<span class="badge n">صفر</span>'}</td></tr>`}).join('');
+  <td>${b>0?'<span class="badge g">بدهکار</span>':b<0?'<span class="badge r">بستانکار</span>':'<span class="badge n">صفر</span>'}</td></tr>`}).join('')
+  ||'<tr><td colspan="7" class="muted">سرفصلی پیدا نشد.</td></tr>';
+ renderPager('accPager',rows.length,accPage,PAGE_SIZE,'goAccPage');
 }
 async function doSearch(){
  const q=$('sq').value.trim(); if(!q)return;
@@ -1919,7 +2042,7 @@ function editInvoice(code,type){
  const f=INV.find(x=>x.code===code&&x.type===type);if(!f)return;
  const fld=(id,label,val)=>`<label>${label} (ریال)</label>
   <input id="m-${id}" inputmode="numeric" value="${Math.round(Number(val))}" oninput="updateInvPreview()">`;
- openModal(`ویرایش فاکتور ${type==='F'?'فروش':'خرید'} شماره ${f.num} — ${f.name}`,
+ openModal(`ویرایش فاکتور ${invTypeInfo(type).label} شماره ${f.num} — ${f.name}`,
   fld('Sum_Price','مبلغ کل',f.sum)+fld('FNaghd','نقدی',f.naghd)+
   fld('FCheck','چک',f.check)+fld('FNesieh','نسیه',f.nesieh)+fld('Takhfif','تخفیف',f.takhfif)+
   `<div class="toolbar" style="margin-top:12px;margin-bottom:0">

@@ -317,7 +317,47 @@ def process_backup(data, filename):
 
 def rows_of(name):
     t = STATE["tables"].get(name)
-    return t["rows"] if t else []
+    if t:
+        return t["rows"]
+    low = name.lower()
+    for k, v in STATE["tables"].items():
+        if k.lower() == low:
+            return v["rows"]
+    return []
+
+def _rows_ci(*names):
+    for n in names:
+        r = rows_of(n)
+        if r:
+            return r
+    return []
+
+def _pick(row, *keys):
+    if not row:
+        return ""
+    for k in keys:
+        if k in row:
+            v = clean_str(row.get(k))
+            if v:
+                return v
+    low_map = {str(k).lower(): v for k, v in row.items()}
+    for k in keys:
+        v = clean_str(low_map.get(k.lower()))
+        if v:
+            return v
+    return ""
+
+def _code_keys(val):
+    s = clean_str(val)
+    if not s:
+        return []
+    keys = [s]
+    if s.endswith(".0") and s[:-2].lstrip("-").isdigit():
+        keys.append(s[:-2])
+    stripped = keys[-1].lstrip("0")
+    if stripped and stripped not in keys:
+        keys.append(stripped)
+    return keys
 
 def account_balances():
     bal, bed, bes, cnt = defaultdict(Decimal), defaultdict(Decimal), defaultdict(Decimal), defaultdict(int)
@@ -439,31 +479,56 @@ def invoices():
                 "takhfif": dec_str(num(r.get("Takhfif"))),
                 "sanad": clean_str(r.get("Sanad_Code")),
             })
-        out.sort(key=lambda x: (x["gdate"], int(x["num"]) if x["num"].isdigit() else 0), reverse=True)
+        out.sort(key=lambda x: (_date_sort_key(x["gdate"]), int(x["num"]) if x["num"].isdigit() else 0), reverse=True)
         return out
 
 def invoice_items(code, typ):
     with LOCK:
         code, typ = clean_str(code), clean_str(typ)
         art_names = {}
-        for a in rows_of("ARTICLE"):
-            ac = clean_str(a.get("A_Code"))
-            an = clean_str(a.get("A_Name"))
-            if ac and an:
-                art_names[ac] = an
+        for a in _rows_ci("ARTICLE", "ARTICLES", "KALA", "GOODS"):
+            an = _pick(a, "A_Name", "Name", "Art_Name", "ArtName", "Kala_Name", "Title", "Sarfasl_Name")
+            if not an:
+                continue
+            for cf in ("A_Code", "A_Code_C", "Code", "Art_Code", "Kala_Code", "ID"):
+                for ck in _code_keys(_pick(a, cf)):
+                    art_names.setdefault(ck, an)
+        fact_rows = _rows_ci("FACTART", "F_ART", "FAC_ART", "FACT_ART")
+        matched = [
+            r for r in fact_rows
+            if _pick(r, "Fac_Code") == code and (not typ or _pick(r, "Fac_Type") == typ)
+        ]
+        if not matched and code:
+            code_set = set(_code_keys(code))
+            matched = [
+                r for r in fact_rows
+                if (set(_code_keys(_pick(r, "Fac_Code"))) & code_set)
+                and (not typ or not _pick(r, "Fac_Type") or _pick(r, "Fac_Type") == typ)
+            ]
         out = []
-        for r in rows_of("FACTART"):
-            if clean_str(r.get("Fac_Code")) == code and clean_str(r.get("Fac_Type")) == typ:
-                ac = clean_str(r.get("A_Code"))
-                qty, price = num(r.get("Few_Article")), num(r.get("Price_BS"))
-                out.append({
-                    "art": ac,
-                    "art_name": art_names.get(ac, ""),
-                    "qty": dec_str(qty),
-                    "price": dec_str(price),
-                    "total": dec_str(qty * price),
-                    "comment": clean_str(r.get("FacArtic_Comment")),
-                })
+        for r in matched:
+            ac = _pick(r, "A_Code", "A_Code_C", "Art_Code", "Kala_Code", "Code")
+            an = _pick(r, "A_Name", "Art_Name", "ArtName", "Name", "Kala_Name")
+            if not an:
+                for cf in ("A_Code", "A_Code_C", "Art_Code", "Kala_Code", "Code"):
+                    for ck in _code_keys(_pick(r, cf)):
+                        if ck in art_names:
+                            an = art_names[ck]
+                            break
+                    if an:
+                        break
+            qty = num(_pick(r, "Few_Article", "Few", "Qty", "Count", "Amount") or 0)
+            price = num(_pick(r, "Price_BS", "Price", "UnitPrice", "Fi", "Fee") or 0)
+            raw_total = num(_pick(r, "Sum_Price", "Total", "Price_All", "Sum") or 0)
+            line_total = (qty * price) if (qty * price) > 0 else raw_total
+            out.append({
+                "art": ac,
+                "art_name": an,
+                "qty": dec_str(qty),
+                "price": dec_str(price),
+                "total": dec_str(line_total),
+                "comment": _pick(r, "FacArtic_Comment", "Comment", "Description", "Desc"),
+            })
         return out
 
 def accounts():
