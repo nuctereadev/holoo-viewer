@@ -9,42 +9,53 @@
 @font-face{font-family:Vazirmatn;src:url(/assets/Vazirmatn-Bold.ttf);font-weight:700}
 @font-face{font-family:Vazirmatn;src:url(/assets/Vazirmatn-Black.ttf);font-weight:900}
 :root{
- --bg:#f4f1ea;--paper:#fffdf8;--card:#ffffff;--ink:#1c1f26;--muted:#6b7280;
- --line:#e4ded2;--line2:#d8d2c2;
- --green:#14684a;--green2:#1d8a5f;--green-bg:#e6f3ec;
- --clay:#b3402a;--clay2:#cf5636;--clay-bg:#fbeae5;
- --amber:#b97e10;--amber-bg:#faf0da;--blue:#27548c;--blue-bg:#e7eef7;
- --side:#171a21;--side2:#20242e;--side-txt:#aab2c0;
- --radius:16px;--shadow:0 2px 10px rgba(28,31,38,.05),0 10px 30px rgba(28,31,38,.05)}
+ --bg:#f5f7fb;--paper:#eef2f7;--card:#ffffff;--ink:#0f172a;--muted:#64748b;
+ --line:#e2e8f0;--line2:#cbd5e1;
+ --green:#0f766e;--green2:#14b8a6;--green-bg:#ecfdf5;
+ --clay:#be123c;--clay2:#e11d48;--clay-bg:#fff1f2;
+ --amber:#b45309;--amber-bg:#fef3c7;--blue:#1d4ed8;--blue-bg:#eff6ff;
+ --side:#0f172a;--side2:#1e293b;--side-txt:#94a3b8;
+ --radius:16px;--shadow:0 1px 3px rgba(15,23,42,.04),0 10px 26px rgba(15,23,42,.04)}
 html[data-theme=dark]{
- --bg:#101216;--paper:#171a21;--card:#1b1f28;--ink:#eceef2;--muted:#9aa3b2;
- --line:#2a2f3a;--line2:#343b49;
- --green:#3cb179;--green2:#4cc38a;--green-bg:#16301f;
- --clay:#e0714f;--clay2:#e8835f;--clay-bg:#3a211a;
- --amber:#e0a83c;--amber-bg:#33270f;--blue:#7aa7d9;--blue-bg:#1b2a3d;
- --side:#0c0e12;--side2:#151920;--side-txt:#8b94a5;
- --shadow:0 2px 10px rgba(0,0,0,.35),0 10px 30px rgba(0,0,0,.3)}
+ --bg:#0b1120;--paper:#111827;--card:#161f30;--ink:#f1f5f9;--muted:#94a3b8;
+ --line:#1e293b;--line2:#334155;
+ --green:#2dd4bf;--green2:#14b8a6;--green-bg:rgba(20,184,166,.14);
+ --clay:#fb7185;--clay2:#f43f5e;--clay-bg:rgba(244,63,94,.14);
+ --amber:#fbbf24;--amber-bg:rgba(251,191,36,.14);--blue:#60a5fa;--blue-bg:rgba(96,165,250,.14);
+ --side:#070b14;--side2:#0f172a;--side-txt:#94a3b8;
+ --shadow:0 2px 10px rgba(0,0,0,.35),0 12px 30px rgba(0,0,0,.28)}
 *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
 html{scroll-behavior:smooth}
 body{margin:0;font-family:Vazirmatn,Tahoma,sans-serif;background:var(--bg);color:var(--ink);
- font-size:16px;line-height:1.75;overflow-x:hidden}
+ font-size:15.5px;line-height:1.75;overflow-x:hidden}
 .layout{display:flex;min-height:100vh}
 /* ---------- sidebar ---------- */
-aside{width:252px;flex-shrink:0;position:sticky;top:0;height:100vh;color:#fff;
- background:linear-gradient(180deg,var(--side2),var(--side));padding:26px 16px;
- display:flex;flex-direction:column}
-.logo{font-weight:900;font-size:23px;display:flex;align-items:center;gap:11px}
-.logo .mark{width:42px;height:42px;border-radius:12px;flex-shrink:0;display:grid;place-items:center;
- background:linear-gradient(140deg,var(--green2),var(--green))}
-.logo em{font-style:normal;color:#7fd6ab}
-.sub{color:var(--side-txt);font-size:13px;margin:8px 2px 26px}
+aside{width:264px;flex-shrink:0;position:sticky;top:0;height:100vh;color:#fff;
+ background:linear-gradient(180deg,var(--side2),var(--side));padding:24px 16px;
+ display:flex;flex-direction:column;border-inline-end:1px solid rgba(255,255,255,.06)}
+.logo{font-weight:900;font-size:22px;display:flex;align-items:center;gap:12px;letter-spacing:-.2px}
+.logo .mark{width:42px;height:42px;border-radius:13px;flex-shrink:0;display:grid;place-items:center;
+ background:linear-gradient(140deg,var(--green2),var(--green));box-shadow:0 6px 18px rgba(20,184,166,.28)}
+.logo em{font-style:normal;color:#5eead4}
+.sub{color:var(--side-txt);font-size:12.5px;margin:7px 2px 22px}
+.nav-lbl{font-size:11.5px;font-weight:700;color:rgba(148,163,184,.65);padding:0 10px 8px;letter-spacing:.3px}
 nav button{display:flex;align-items:center;gap:11px;width:100%;text-align:right;background:none;
- border:0;color:var(--side-txt);font-family:inherit;font-size:15.5px;padding:12px 14px;min-height:48px;
- border-radius:12px;cursor:pointer;margin-bottom:4px;transition:.16s}
-nav button svg{width:20px;height:20px;flex-shrink:0}
-nav button:hover{background:rgba(255,255,255,.06);color:#fff}
-nav button.on{background:var(--green);color:#fff;font-weight:700}
-aside .foot{margin-top:auto;color:var(--side-txt);font-size:12.5px;padding:0 4px}
+ border:1px solid transparent;color:var(--side-txt);font-family:inherit;font-size:15px;padding:10px 11px;min-height:46px;
+ border-radius:12px;cursor:pointer;margin-bottom:5px;transition:.18s ease;position:relative}
+nav button .nico{width:32px;height:32px;border-radius:9px;background:rgba(255,255,255,.05);
+ display:grid;place-items:center;flex-shrink:0;transition:.18s ease}
+nav button svg{width:18px;height:18px;flex-shrink:0}
+nav button .nbadge{margin-inline-start:auto;background:rgba(20,184,166,.22);color:#5eead4;
+ font-size:11.5px;font-weight:700;padding:1px 8px;border-radius:999px}
+nav button:hover{background:rgba(255,255,255,.06);color:#fff;transform:translateX(-2px)}
+nav button:hover .nico{background:rgba(255,255,255,.1)}
+nav button.on{background:linear-gradient(120deg,rgba(15,118,110,.95),rgba(20,184,166,.88));
+ color:#fff;font-weight:700;box-shadow:0 6px 18px rgba(15,118,110,.32)}
+nav button.on .nico{background:rgba(255,255,255,.18)}
+nav button.on .nbadge{background:rgba(255,255,255,.22);color:#fff}
+aside .foot{margin-top:auto;color:var(--side-txt);font-size:12px;padding:12px 10px 2px;
+ border-top:1px solid rgba(255,255,255,.07);display:flex;align-items:center;gap:8px}
+aside .foot svg{width:15px;height:15px;color:#5eead4;flex-shrink:0}
 /* ---------- main ---------- */
 main{flex:1;min-width:0;padding:26px 30px 44px;max-width:1380px;margin:0 auto;width:100%}
 .topbar{display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap;margin-bottom:20px}
@@ -114,8 +125,9 @@ input:focus,select:focus{outline:2px solid var(--green2);outline-offset:1px;bord
  border-radius:12px;cursor:pointer;font-weight:700;transition:.16s;
  display:inline-flex;align-items:center;gap:8px;justify-content:center;text-decoration:none}
 .btn svg{width:18px;height:18px}
-.btn:hover{filter:brightness(1.15)}
-.btn:disabled{opacity:.45;cursor:not-allowed;filter:none}
+.btn:hover{filter:brightness(1.08);transform:translateY(-1px)}
+.btn:active{transform:translateY(0) scale(.98)}
+.btn:disabled{opacity:.45;cursor:not-allowed;filter:none;transform:none}
 .btn.green{background:linear-gradient(120deg,var(--green),var(--green2));color:#fff}
 .btn.clay{background:linear-gradient(120deg,var(--clay),var(--clay2));color:#fff}
 .btn.danger-outline{background:var(--clay-bg);color:var(--clay);border:1px solid rgba(179,64,42,.35)}
@@ -235,52 +247,83 @@ canvas{width:100%;height:260px;display:block}
  padding:6px 13px;cursor:pointer;font-family:inherit;font-weight:700;min-height:40px;font-size:14px}
 .editbtn:hover{background:var(--green-bg)}
 .editbtn.danger:hover{background:var(--clay-bg);color:var(--clay)}
+/* ---------- receipt preview modal ---------- */
+.inv-cards{display:none}
+.stmt-preview-wrap{background:var(--paper);border:1px solid var(--line);border-radius:14px;
+ padding:16px;overflow:auto;max-height:62vh}
+.stmt-sheet{background:#fff;color:#0f172a;border-radius:10px;padding:18px 20px;
+ box-shadow:0 6px 24px rgba(15,23,42,.1);max-width:740px;margin:0 auto;font-size:13.5px}
+.stmt-sheet .stmt{border:2px solid #0f172a;padding:18px 20px 14px}
+.stmt-sheet .stmt h1{text-align:center;font-size:22px;font-weight:900;margin:0 0 4px;color:#0f172a}
+.stmt-sheet .stmt .rule{border-bottom:2px solid #0f172a;margin-bottom:14px}
+.stmt-sheet .stmt .meta{display:grid;grid-template-columns:1fr 1fr;gap:5px 22px;font-size:13.5px;margin-bottom:14px}
+.stmt-sheet .stmt .meta .big{font-size:15.5px}
+.stmt-sheet .stmt table{width:100%;border-collapse:collapse;font-size:12px;min-width:0}
+.stmt-sheet .stmt th,.stmt-sheet .stmt td{border:1px solid #334155;padding:6px 8px;
+ white-space:normal;position:static;background:#fff;color:#0f172a}
+.stmt-sheet .stmt th{background:#f1f5f9;font-weight:900}
+.stmt-sheet .stmt .balance-box{border:2px solid #0f172a;text-align:center;padding:12px;margin:14px 0;background:#f8fafc}
+.stmt-sheet .stmt .balance-box .t{font-size:15px;font-weight:900}
+.stmt-sheet .stmt .balance-box .v{font-size:25px;font-weight:900;direction:ltr;unicode-bidi:embed;margin:4px 0}
+.stmt-sheet .stmt .balance-box .u{font-size:13px;color:#475569}
+.stmt-sheet .stmt .foot{margin-top:12px;font-size:12px;text-align:center;border-top:1px solid #cbd5e1;padding-top:8px;color:#475569}
+.stmt-sheet .stmt .sign{display:flex;justify-content:space-between;margin-top:24px;font-size:12.5px}
 /* ---------- mobile strict ---------- */
 @media(max-width:900px){
  aside{display:none}
- main{padding:0 14px 108px}
- .topbar{position:sticky;top:0;z-index:40;background:var(--bg);margin:0 -14px 14px;
-  padding:14px 14px 10px;border-bottom:1px solid var(--line)}
- .topbar h1{font-size:21px}
- .unitbox{padding:3px 9px}.unitbox select{min-height:40px;padding:6px 8px}
- .iconbtn{width:42px;height:42px}
- .card{padding:16px 14px;border-radius:15px;margin-bottom:15px}
- .card h2{font-size:17px}
+ main{padding:0 12px 104px}
+ .topbar{position:sticky;top:0;z-index:40;background:rgba(245,247,251,.92);backdrop-filter:blur(10px);
+  margin:0 -12px 14px;padding:12px 12px 10px;border-bottom:1px solid var(--line)}
+ html[data-theme=dark] .topbar{background:rgba(11,17,32,.92)}
+ .topbar h1{font-size:20px}
+ .unitbox{padding:2px 8px;border-radius:10px}.unitbox select{min-height:38px;padding:4px 6px;font-size:14.5px}
+ .iconbtn{width:40px;height:40px;border-radius:10px}
+ .card{padding:15px 13px;border-radius:15px;margin-bottom:14px}
+ .card h2{font-size:16.5px}
  .grid2,.grid2eq{grid-template-columns:1fr;gap:0}
- .upload{padding:14px}
- .upload-zone{padding:24px 14px 20px}
- .upload .big{font-size:18px}
+ .upload{padding:12px}
+ .upload-zone{padding:22px 14px 18px}
+ .upload .big{font-size:17.5px}
  .up-actions .btn{width:100%}
- .upload.compact{padding:12px 14px}
- .upload.compact .btn{width:auto}
- .kpis{display:flex;overflow-x:auto;scroll-snap-type:x mandatory;gap:12px;
-  padding:4px 14px 12px;margin:0 -14px 2px;scrollbar-width:none;-webkit-overflow-scrolling:touch}
+ .upload.compact{padding:12px 13px}
+ .upload.compact .upload-mini{gap:10px}
+ .upload.compact .upload-mini>div:last-child{width:100%;display:grid;grid-template-columns:1fr 1fr;gap:8px}
+ .upload.compact .btn{width:100%;font-size:13.5px;padding:8px 10px}
+ .kpis{display:flex;overflow-x:auto;scroll-snap-type:x mandatory;gap:11px;
+  padding:4px 12px 12px;margin:0 -12px 2px;scrollbar-width:none;-webkit-overflow-scrolling:touch}
  .kpis::-webkit-scrollbar{display:none}
- .kpi{flex:0 0 79%;scroll-snap-align:start}
- .kpi .v{font-size:23px}
+ .kpi{flex:0 0 81%;scroll-snap-align:start;padding:16px}
+ .kpi .v{font-size:22px}
  .dots{display:flex}
- .toolbar{gap:9px}
+ .toolbar{gap:8px}
  .toolbar input,.toolbar select{flex:1 1 100%;width:100%}
+ .toolbar input.dt-half{flex:1 1 calc(50% - 4px);width:calc(50% - 4px);min-width:0}
  .toolbar .btn{flex:1}
  .toolbar .chips{width:100%}
- .chip{flex:1;padding:9px 6px}
- table{font-size:14px}
+ .chip{flex:1;padding:9px 6px;font-size:13.5px}
+ table{font-size:13.5px}
  th,td{padding:10px 8px}
- .wrap{max-height:60vh}
- .bar-row{grid-template-columns:96px 1fr 96px;font-size:13.5px}
- .chart-box,canvas{height:210px}
- .cust-table{display:none}
- .cust-cards{display:block}
+ .wrap{max-height:58vh}
+ .bar-row{grid-template-columns:92px 1fr 94px;font-size:13px}
+ .chart-box,canvas{height:205px}
+ .cust-table,.inv-table{display:none}
+ .cust-cards,.inv-cards{display:block}
+ .stmt-preview-wrap{padding:8px;max-height:58vh}
+ .stmt-sheet{padding:10px}
+ .stmt-sheet .stmt{padding:12px}
+ .stmt-sheet .stmt .meta{grid-template-columns:1fr;font-size:12.5px}
+ .stmt-sheet .stmt .balance-box .v{font-size:21px}
  .modal{align-items:flex-end;padding:0}
- .modal .box{max-width:100%;border-radius:20px 20px 0 0;max-height:92vh}
+ .modal .box{max-width:100%;border-radius:20px 20px 0 0;max-height:92vh;padding:18px 14px}
  .bottomnav{display:flex;position:fixed;bottom:0;right:0;left:0;z-index:60;
-  background:var(--side);padding:7px 5px calc(7px + env(safe-area-inset-bottom));
-  box-shadow:0 -8px 28px rgba(0,0,0,.25)}
+  background:rgba(15,23,42,.95);backdrop-filter:blur(12px);
+  padding:6px 5px calc(6px + env(safe-area-inset-bottom));
+  border-top:1px solid rgba(255,255,255,.08);box-shadow:0 -8px 28px rgba(0,0,0,.28)}
  .bottomnav button{flex:1;background:none;border:0;color:var(--side-txt);font-family:inherit;
-  font-size:11px;font-weight:700;padding:7px 1px 5px;border-radius:11px;cursor:pointer;
-  display:flex;flex-direction:column;align-items:center;gap:3px;min-height:56px}
- .bottomnav button svg{width:22px;height:22px}
- .bottomnav button.on{color:#fff;background:var(--green)}
+  font-size:10.5px;font-weight:700;padding:6px 1px 4px;border-radius:11px;cursor:pointer;
+  display:flex;flex-direction:column;align-items:center;gap:3px;min-height:54px;transition:.15s}
+ .bottomnav button svg{width:20px;height:20px}
+ .bottomnav button.on{color:#fff;background:linear-gradient(120deg,var(--green),var(--green2))}
 }
 /* ---------- print statement (black & white invoice style) ---------- */
 #printArea{display:none}
@@ -319,9 +362,10 @@ canvas{width:100%;height:260px;display:block}
 <div class="layout">
 <aside>
  <div class="logo"><span class="mark"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2.2" stroke-linecap="round"><path d="M4 20V10M10 20V4M16 20v-8M22 20H2"/></svg></span>پنل <em>هلو</em></div>
- <div class="sub">حسابداری پشتیبان هلو — دقیق و سریع</div>
+ <div class="sub">مدیریت هوشمند پشتیبان هلو</div>
+ <div class="nav-lbl">بخش‌های پنل</div>
  <nav id="nav"></nav>
- <div class="foot">اطلاعات فقط روی همین کامپیوتر خوانده می‌شود.</div>
+ <div class="foot"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10Z"/></svg>پردازش امن و خصوصی</div>
 </aside>
 <main>
  <div class="topbar">
@@ -442,14 +486,14 @@ canvas{width:100%;height:260px;display:block}
     <div class="toolbar">
      <h2 id="ledgerTitle" style="margin:0"></h2><span class="sp"></span>
      <button class="btn ghost small" onclick="exportLedger()">دانلود گردش (CSV)</button>
-     <button class="btn ghost small" onclick="printStatement(LEDGER_CODE,false)">چاپ خلاصه</button>
-     <button class="btn green small" onclick="printStatement(LEDGER_CODE,true)">چاپ صورت‌حساب کامل</button>
+     <button class="btn ghost small" onclick="viewStatement(LEDGER_CODE,false)">مشاهده رسید خلاصه</button>
+     <button class="btn green small" onclick="viewStatement(LEDGER_CODE,true)">مشاهده رسید کامل</button>
     </div>
     <div class="summary-strip" id="ledgerSummary"></div>
     <div class="toolbar">
      <input id="lq" placeholder="جستجو در شرح سند..." oninput="renderLedger()" style="min-width:200px">
-     <input id="lfrom" placeholder="از تاریخ 1405/01/01" inputmode="numeric" oninput="renderLedger()">
-     <input id="lto" placeholder="تا تاریخ 1405/12/29" inputmode="numeric" oninput="renderLedger()">
+     <input id="lfrom" class="dt-half" placeholder="از تاریخ 1405/01/01" inputmode="numeric" oninput="renderLedger()">
+     <input id="lto" class="dt-half" placeholder="تا تاریخ 1405/12/29" inputmode="numeric" oninput="renderLedger()">
      <span class="sp"></span><span class="muted" id="lsum"></span>
     </div>
     <div class="wrap"><table><thead><tr>
@@ -463,8 +507,8 @@ canvas{width:100%;height:260px;display:block}
    <div class="card">
     <div class="toolbar">
      <input id="iq" placeholder="جستجو: نام، شماره فاکتور..." oninput="invLimit=500;renderInv()" style="min-width:230px">
-     <input id="ifrom" placeholder="از تاریخ 1405/01/01" inputmode="numeric" oninput="invLimit=500;renderInv()">
-     <input id="ito" placeholder="تا تاریخ 1405/12/29" inputmode="numeric" oninput="invLimit=500;renderInv()">
+     <input id="ifrom" class="dt-half" placeholder="از تاریخ 1405/01/01" inputmode="numeric" oninput="invLimit=500;renderInv()">
+     <input id="ito" class="dt-half" placeholder="تا تاریخ 1405/12/29" inputmode="numeric" oninput="invLimit=500;renderInv()">
      <button class="btn ghost small" onclick="exportInv()">خروجی اکسل (CSV)</button>
      <span class="sp"></span><span class="muted" id="isum"></span>
     </div>
@@ -473,10 +517,11 @@ canvas{width:100%;height:260px;display:block}
      <button class="chip" data-f="F" onclick="setInvFilter(this)">فقط فروش</button>
      <button class="chip clay" data-f="K" onclick="setInvFilter(this)">فقط خرید</button>
     </div></div>
-    <div class="wrap"><table><thead><tr>
+    <div class="wrap inv-table"><table><thead><tr>
      <th>نوع</th><th>شماره</th><th>تاریخ</th><th>طرف‌حساب</th>
      <th>مبلغ کل</th><th>نقدی</th><th>چک</th><th>نسیه</th><th>تخفیف</th><th>عملیات</th>
     </tr></thead><tbody id="inv"></tbody></table></div>
+    <div class="inv-cards" id="invCards"></div>
     <div id="invMore" style="margin-top:12px"></div>
    </div>
   </section>
@@ -609,7 +654,8 @@ const ICONS={
 const NAV=[['dash','داشبورد'],['cust','طرف‌حساب‌ها'],['inv','فاکتورها'],['acc','سرفصل‌ها'],
  ['search','جستجو'],['edits','ویرایش‌ها'],['tables','جدول‌ها']];
 const navBtn=([v,t])=>`<button data-v="${v}" class="${v==='dash'?'on':''}">
- <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">${ICONS[v]}</svg>${t}</button>`;
+ <span class="nico"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">${ICONS[v]}</svg></span>
+ <span>${t}</span>${v==='edits'?'<span class="nbadge hidden" id="editsNavBadge"></span>':''}</button>`;
 $('nav').innerHTML=NAV.map(navBtn).join('');
 $('bottomnav').innerHTML=NAV.map(navBtn).join('');
 document.querySelectorAll('#nav button,#bottomnav button').forEach(b=>b.onclick=()=>show(b.dataset.v));
@@ -935,9 +981,9 @@ function drawChart(monthly){
  x.font='12px Vazirmatn';
  [0,.25,.5,.75,1].forEach(t=>{
   const y=Math.round(padT+plotH*(1-t))+0.5;
-  x.strokeStyle=dark?'#2a2f3a':'#e4ded2';x.lineWidth=1;
+  x.strokeStyle=dark?'#1e293b':'#e2e8f0';x.lineWidth=1;
   x.beginPath();x.moveTo(padL,y);x.lineTo(w-padR,y);x.stroke();
-  x.fillStyle=dark?'#9aa3b2':'#6b7280';x.textAlign='right';
+  x.fillStyle=dark?'#94a3b8':'#64748b';x.textAlign='right';
   x.fillText(compactNum(max*t),padL-8,y+4);
  });
  const every=data.length>8&&w<560?2:1;
@@ -947,13 +993,13 @@ function drawChart(monthly){
   const gx=cx-bw-2;
   const hs=Math.max(sale/max*plotH,sale>0?3:0);
   const hb=Math.max(buy/max*plotH,buy>0?3:0);
-  x.fillStyle=dark?'#4cc38a':'#1d8a5f';
+  x.fillStyle=dark?'#2dd4bf':'#0f766e';
   roundBar(x,gx,padT+plotH-hs,bw,hs,4);
-  x.fillStyle=dark?'#e8835f':'#cf5636';
+  x.fillStyle=dark?'#fb7185':'#e11d48';
   roundBar(x,cx+2,padT+plotH-hb,bw,hb,4);
   CHART_BARS.push({x1:padL+i*slot,x2:padL+(i+1)*slot,month:m.month,sale:m.sale,buy:m.buy});
   if(i%every===0){
-   x.fillStyle=dark?'#9aa3b2':'#6b7280';x.textAlign='center';
+   x.fillStyle=dark?'#94a3b8':'#64748b';x.textAlign='center';
    x.fillText(m.month,cx,h-10);
   }
  });
@@ -1007,14 +1053,14 @@ function renderCust(){
   <td><b>${esc(c.name)}</b></td><td>${esc(c.cust_code)}</td><td>${esc(c.sarfasl)}</td><td>${c.docs}</td>
   <td class="num">${fmt(c.bed)}</td><td class="num">${fmt(c.bes)}</td>
   <td class="num ${b>=0?'pos':'neg'}">${fmt(Math.abs(b))}</td><td>${statusBadge(b)}</td>
-  <td><button class="editbtn" data-code="${escAttr(c.sarfasl)}" onclick="event.stopPropagation();printStatement(this.dataset.code,true)">چاپ صورت‌حساب</button></td></tr>`}).join('');
+  <td><button class="editbtn" data-code="${escAttr(c.sarfasl)}" onclick="event.stopPropagation();viewStatement(this.dataset.code,true)">مشاهده رسید</button></td></tr>`}).join('');
  $('custCards').innerHTML=rows.map(c=>{const b=Number(c.balance);
   return `<div class="ccard"><div class="top"><span class="nm">${esc(c.name)}</span>${statusBadge(b)}</div>
   <div class="bal ${b>=0?'pos':'neg'}">${fmt(Math.abs(b))} <small style="font-size:12px;color:var(--muted)">${unitName()}</small></div>
   <div class="meta">کد ${esc(c.cust_code)} — سرفصل ${esc(c.sarfasl)} — ${c.docs} سند</div>
   <div class="acts">
    <button class="btn green small" data-code="${escAttr(c.sarfasl)}" onclick="openLedger(this.dataset.code)">گردش حساب</button>
-   <button class="btn ghost small" data-code="${escAttr(c.sarfasl)}" onclick="printStatement(this.dataset.code,true)">چاپ صورت‌حساب</button>
+   <button class="btn ghost small" data-code="${escAttr(c.sarfasl)}" onclick="viewStatement(this.dataset.code,true)">مشاهده رسید</button>
   </div></div>`}).join('')||'<p class="muted">طرف‌حسابی پیدا نشد.</p>';
 }
 async function openLedger(code){
@@ -1108,6 +1154,17 @@ function renderInv(){
   <td class="num">${fmt(x.takhfif)}</td>
   <td><button class="editbtn" data-code="${escAttr(x.code)}" data-type="${escAttr(x.type)}" onclick="event.stopPropagation();editInvoice(this.dataset.code,this.dataset.type)">ویرایش</button></td></tr>`).join('')
   ||'<tr><td colspan="10" class="muted">فاکتوری با این فیلتر نیست.</td></tr>';
+ $('invCards').innerHTML=shown.map(x=>
+  `<div class="ccard"><div class="top">
+   <span class="nm">${esc(x.name)}</span>
+   <span class="badge ${x.type==='F'?'g':'a'}">${x.type==='F'?'فروش':'خرید'} #${esc(x.num)}</span>
+  </div>
+  <div class="bal ${x.type==='F'?'pos':'neg'}">${fmt(x.sum)} <small style="font-size:12px;color:var(--muted)">${unitName()}</small></div>
+  <div class="meta">تاریخ: ${esc(x.date)} • نسیه: ${fmt(x.nesieh)} • نقدی: ${fmt(x.naghd)}</div>
+  <div class="acts">
+   <button class="btn green small" data-code="${escAttr(x.code)}" data-type="${escAttr(x.type)}" data-num="${escAttr(x.num)}" onclick="invItems(this.dataset.code,this.dataset.type,this.dataset.num)">مشاهده اقلام</button>
+   <button class="btn ghost small" data-code="${escAttr(x.code)}" data-type="${escAttr(x.type)}" onclick="editInvoice(this.dataset.code,this.dataset.type)">ویرایش</button>
+  </div></div>`).join('')||'<p class="muted">فاکتوری با این فیلتر نیست.</p>';
  $('invMore').innerHTML=rows.length>shown.length
   ?`<button class="btn ghost small" onclick="invLimit=${rows.length};renderInv()">نمایش همه ${rows.length.toLocaleString('en-US')} فاکتور (اکنون ${shown.length} مورد نمایش داده می‌شود)</button>`
   :'';
@@ -1190,13 +1247,9 @@ async function loadTable(p){
  }catch(e){toast(e.message);}
 }
 
-/* ---------- چاپ صورت‌حساب طرف‌حساب (سیاه‌وسفید، استایل فاکتوری) ---------- */
-async function printStatement(code,full){
- const c=CUST.find(x=>x.sarfasl===code);
- if(!c)return toast('اول فایل پشتیبان را بخوانید');
- const isCurrent=(code===LEDGER_CODE&&LEDGER.length);
- const all=isCurrent?LEDGER:await (await apiFetch('/api/ledger?code='+encodeURIComponent(code))).json();
- const rows=(full&&isCurrent)?ledgerFiltered():all;
+/* ---------- مشاهده تصویر رسید و چاپ صورت‌حساب طرف‌حساب ---------- */
+let STMT_STATE=null;
+function buildStatementData(c,all,rows,full){
  const isFiltered=(rows.length!==all.length);
  const tAll=ledgerTotals(all),balAll=tAll.bed-tAll.bes;
  const tShown=ledgerTotals(rows),balShown=tShown.bed-tShown.bes;
@@ -1210,7 +1263,7 @@ async function printStatement(code,full){
  const status=balAll>0?'مانده بدهکار — طلب شما از ایشان'
              :balAll<0?'مانده بستانکار — طلب ایشان از شما':'حساب تسویه است';
  const sumRow=(label,val)=>`<tr><td>${label}</td><td class="num">${val}</td></tr>`;
- $('printArea').innerHTML=`<div class="stmt">
+ const html=`<div class="stmt">
   <h1>صورت‌حساب طرف‌حساب</h1><div class="rule"></div>
   <div class="meta">
    <div class="big">نام طرف‌حساب: <b>${esc(c.name)}</b></div>
@@ -1253,7 +1306,127 @@ async function printStatement(code,full){
    <span>امضای طرف‌حساب: ....................</span></div>
   <div class="foot">بر اساس فایل پشتیبان حسابداری هلو — ${esc(DASH?DASH.file:'')}</div>
  </div>`;
- setTimeout(()=>window.print(),60);
+ return {c,all,rows,full,isFiltered,tAll,balAll,tShown,balShown,today,from,to,buys,sales,isSupplier,lastPay,status,html};
+}
+function renderStmtModal(){
+ const d=buildStatementData(STMT_STATE.c,STMT_STATE.all,STMT_STATE.rows,STMT_STATE.full);
+ STMT_STATE.last=d;
+ $('printArea').innerHTML=d.html;
+ const body=`<div class="toolbar" style="margin:6px 0 12px">
+   <div class="chips" style="flex:1">
+    <button type="button" class="chip ${!STMT_STATE.full?'on':''}" onclick="STMT_STATE.full=false;renderStmtModal()">نمای خلاصه</button>
+    <button type="button" class="chip ${STMT_STATE.full?'on':''}" onclick="STMT_STATE.full=true;renderStmtModal()">نمای کامل (${STMT_STATE.rows.length} سند)</button>
+   </div>
+   <button type="button" class="btn green small" onclick="downloadReceiptPng()">دانلود تصویر رسید (PNG)</button>
+   <button type="button" class="btn ghost small" onclick="window.print()">چاپ / ذخیره PDF</button>
+  </div>
+  <div class="stmt-preview-wrap"><div class="stmt-sheet">${d.html}</div></div>`;
+ openModal('پیش‌نمایش رسید طرف‌حساب — '+d.c.name,body,null,true);
+}
+async function viewStatement(code,full){
+ const c=CUST.find(x=>x.sarfasl===code);
+ if(!c)return toast('اول فایل پشتیبان را بخوانید');
+ const isCurrent=(code===LEDGER_CODE&&LEDGER.length);
+ const all=isCurrent?LEDGER:await (await apiFetch('/api/ledger?code='+encodeURIComponent(code))).json();
+ const rows=(full&&isCurrent)?ledgerFiltered():all;
+ STMT_STATE={c,all,rows,full:!!full};
+ renderStmtModal();
+}
+function printStatement(code,full){return viewStatement(code,full);}
+async function downloadReceiptPng(){
+ if(!STMT_STATE||!STMT_STATE.last)return;
+ const d=STMT_STATE.last;
+ if(document.fonts&&document.fonts.ready)await document.fonts.ready;
+ const showRows=d.full?d.rows.slice(0,45):[];
+ const W=920,rowH=34,headH=430,footH=120;
+ const tableH=showRows.length?(42+showRows.length*rowH+(d.rows.length>showRows.length?34:0)):0;
+ const H=headH+tableH+footH;
+ const cv=document.createElement('canvas');
+ const dpr=2;
+ cv.width=W*dpr; cv.height=H*dpr;
+ const ctx=cv.getContext('2d');
+ ctx.scale(dpr,dpr);
+ ctx.fillStyle='#ffffff'; ctx.fillRect(0,0,W,H);
+ ctx.strokeStyle='#0f172a'; ctx.lineWidth=3; ctx.strokeRect(20,20,W-40,H-40);
+ ctx.fillStyle='#0f172a'; ctx.textAlign='center';
+ ctx.font='900 26px Vazirmatn, Tahoma';
+ ctx.fillText('صورت‌حساب طرف‌حساب',W/2,64);
+ ctx.beginPath(); ctx.moveTo(42,82); ctx.lineTo(W-42,82); ctx.lineWidth=2; ctx.stroke();
+
+ ctx.font='700 15px Vazirmatn, Tahoma';
+ ctx.textAlign='right';
+ ctx.fillText('نام طرف‌حساب: '+d.c.name,W-46,114);
+ ctx.fillText('کد طرف‌حساب: '+d.c.cust_code+'  |  سرفصل: '+d.c.sarfasl,W-46,142);
+ ctx.textAlign='left';
+ ctx.fillText('تاریخ گزارش: '+d.today,46,114);
+ ctx.fillText('بازه: '+d.from+' تا '+d.to+' ('+d.rows.length+' سند)',46,142);
+
+ const sy=170;
+ ctx.fillStyle='#f1f5f9'; ctx.fillRect(46,sy,W-92,34);
+ ctx.strokeStyle='#94a3b8'; ctx.lineWidth=1; ctx.strokeRect(46,sy,W-92,102);
+ ctx.fillStyle='#0f172a'; ctx.font='700 14px Vazirmatn, Tahoma';
+ ctx.textAlign='right'; ctx.fillText('شرح',W-60,sy+22);
+ ctx.textAlign='left'; ctx.fillText('مبلغ (ریال)',60,sy+22);
+ ctx.textAlign='right'; ctx.font='400 14px Vazirmatn, Tahoma';
+ ctx.fillText(d.isSupplier?'جمع بستانکار کل (خریدها)':'جمع بستانکار کل (پرداخت‌ها)',W-60,sy+56);
+ ctx.fillText(d.isSupplier?'جمع بدهکار کل (پرداخت‌ها)':'جمع بدهکار کل (فروش‌ها)',W-60,sy+88);
+ ctx.textAlign='left'; ctx.font='700 14px Vazirmatn, Tahoma';
+ ctx.fillText(fmtR(d.tAll.bes),60,sy+56);
+ ctx.fillText(fmtR(d.tAll.bed),60,sy+88);
+
+ const by=292;
+ ctx.fillStyle='#f8fafc'; ctx.fillRect(46,by,W-92,110);
+ ctx.strokeStyle='#0f172a'; ctx.lineWidth=2; ctx.strokeRect(46,by,W-92,110);
+ ctx.fillStyle='#0f172a'; ctx.textAlign='center';
+ ctx.font='900 17px Vazirmatn, Tahoma'; ctx.fillText(d.status,W/2,by+30);
+ ctx.font='900 28px Vazirmatn, Tahoma'; ctx.fillText(fmtR(Math.abs(d.balAll))+' ریال',W/2,by+68);
+ ctx.fillStyle='#475569'; ctx.font='700 13.5px Vazirmatn, Tahoma';
+ ctx.fillText('معادل '+fmtR(Math.abs(d.balAll)/10)+' تومان',W/2,by+94);
+
+ let y=422;
+ if(showRows.length){
+  ctx.fillStyle='#f1f5f9'; ctx.fillRect(46,y,W-92,34);
+  ctx.strokeStyle='#64748b'; ctx.lineWidth=1; ctx.strokeRect(46,y,W-92,34);
+  ctx.fillStyle='#0f172a'; ctx.font='700 12.5px Vazirmatn, Tahoma';
+  ctx.textAlign='right';
+  ctx.fillText('تاریخ / سند',W-58,y+22);
+  ctx.fillText('شرح',W-195,y+22);
+  ctx.textAlign='left';
+  ctx.fillText('بدهکار',320,y+22);
+  ctx.fillText('بستانکار',190,y+22);
+  ctx.fillText('مانده',58,y+22);
+  y+=34;
+  ctx.font='400 12px Vazirmatn, Tahoma';
+  for(const r of showRows){
+   ctx.strokeStyle='#e2e8f0'; ctx.strokeRect(46,y,W-92,rowH);
+   ctx.fillStyle='#0f172a'; ctx.textAlign='right';
+   ctx.fillText(`${r.date} (#${r.sanad})`,W-58,y+22);
+   const cmt=(r.comment||'').slice(0,36);
+   ctx.fillText(cmt,W-195,y+22);
+   ctx.textAlign='left';
+   ctx.fillText(Number(r.bed)?fmtR(r.bed):'-',320,y+22);
+   ctx.fillText(Number(r.bes)?fmtR(r.bes):'-',190,y+22);
+   ctx.fillText(fmtR(Math.abs(Number(r.balance))),58,y+22);
+   y+=rowH;
+  }
+  if(d.rows.length>showRows.length){
+   ctx.fillStyle='#64748b'; ctx.textAlign='center'; ctx.font='700 12px Vazirmatn, Tahoma';
+   ctx.fillText(`... و ${d.rows.length-showRows.length} سند دیگر (برای نسخه کامل از دکمه چاپ / PDF استفاده کنید)`,W/2,y+24);
+   y+=32;
+  }
+ }
+ const fy=H-84;
+ ctx.fillStyle='#0f172a'; ctx.font='400 13px Vazirmatn, Tahoma';
+ ctx.textAlign='right'; ctx.fillText('امضای صادرکننده: ....................',W-50,fy);
+ ctx.textAlign='left'; ctx.fillText('امضای طرف‌حساب: ....................',50,fy);
+ ctx.fillStyle='#64748b'; ctx.textAlign='center'; ctx.font='400 12px Vazirmatn, Tahoma';
+ ctx.fillText('پنل حسابداری هلو — '+d.today,W/2,H-38);
+
+ const a=document.createElement('a');
+ a.href=cv.toDataURL('image/png');
+ a.download='رسید-'+d.c.name.replace(/\s+/g,'-')+'.png';
+ a.click();
+ toast('تصویر رسید دانلود شد');
 }
 
 /* ---------- ویرایش‌ها ---------- */
@@ -1440,6 +1613,8 @@ function formatEditDetail(e){
 }
 async function renderEdits(){
  const edits=EDITS_CACHE!==null?EDITS_CACHE:await (await apiFetch('/api/edits')).json();
+ const nb=$('editsNavBadge');
+ if(nb){nb.textContent=edits.length;nb.classList.toggle('hidden',!edits.length);}
  const names={invoice:'ویرایش فاکتور',line:'ویرایش ردیف سند',add_line:'افزودن سند',delete_line:'حذف ردیف سند'};
  $('editList').innerHTML=edits.length?'<div class="wrap"><table><thead><tr><th>ردیف</th><th>نوع تغییر</th><th>جزئیات</th><th>زمان</th></tr></thead><tbody>'+
   edits.map((e,i)=>`<tr><td>${i+1}</td><td>${names[e.kind]||esc(e.kind)}</td>
