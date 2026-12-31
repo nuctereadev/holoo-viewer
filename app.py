@@ -125,11 +125,27 @@ def parse_user_date(s):
         return jalali_to_gregorian(y, m, d)
     return f"{y:04d}-{m:02d}-{d:02d}"
 
+def _date_sort_key(s):
+    txt = clean_str(s).translate(_TRANS_NORM)
+    m = re.match(r"(\d{4})[-/](\d{1,2})[-/](\d{1,2})", txt)
+    if not m:
+        return (0, 0, 0)
+    y, mo, d = int(m.group(1)), int(m.group(2)), int(m.group(3))
+    if not (1 <= mo <= 12 and 1 <= d <= 31):
+        return (0, 0, 0)
+    if y < 1700:
+        gy = jalali_to_gregorian(y, mo, d)
+        y, mo, d = (int(x) for x in gy.split("-"))
+    return (y, mo, d)
+
 def fa_date(s):
-    m = re.match(r"(\d{4})-(\d{1,2})-(\d{1,2})", str(s or "").strip())
+    txt = clean_str(s).translate(_TRANS_NORM)
+    m = re.match(r"(\d{4})[-/](\d{1,2})[-/](\d{1,2})", txt)
     if not m:
         return ""
     y, mo, d = int(m.group(1)), int(m.group(2)), int(m.group(3))
+    if not (1 <= mo <= 12 and 1 <= d <= 31):
+        return ""
     if y < 1700:
         return f"{y:04d}/{mo:02d}/{d:02d}"
     return jalali(y, mo, d)
@@ -377,8 +393,10 @@ def ledger(sarfasl):
         def _sort_key(r):
             sc = clean_str(r.get("Sanad_Code"))
             ix = clean_str(r.get("Index"))
-            s_date = (clean_str(san.get(sc, {}).get("Sanad_Date")) or "")[:10]
-            return (s_date, int(sc) if sc.isdigit() else 0, int(ix) if ix.isdigit() else 0)
+            s_date = clean_str(san.get(sc, {}).get("Sanad_Date"))
+            return (_date_sort_key(s_date),
+                    int(sc) if sc.lstrip("-").isdigit() else 0,
+                    int(ix) if ix.lstrip("-").isdigit() else 0)
         lines.sort(key=_sort_key)
         out, bal = [], Decimal(0)
         for r in lines:
