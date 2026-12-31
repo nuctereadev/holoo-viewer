@@ -295,6 +295,20 @@ canvas{width:100%;height:260px;display:block}
 .items-tbl .it-cmt{white-space:normal;min-width:90px;font-size:12px;color:var(--muted)}
 .items-foot{display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap;
  margin-top:12px;padding-top:10px;border-top:1px solid var(--line)}
+.ledger-tabs{display:inline-flex;align-items:center;gap:4px;background:var(--paper);border:1px solid var(--line);
+ border-radius:11px;padding:3px;margin:2px 0 13px;max-width:100%}
+.ledger-tab{border:0;background:none;color:var(--muted);font-family:inherit;font-size:13px;font-weight:700;
+ padding:7px 14px;border-radius:8px;cursor:pointer;display:inline-flex;align-items:center;justify-content:center;
+ gap:7px;min-height:36px;transition:.16s;white-space:nowrap}
+.ledger-tab:hover{color:var(--ink)}
+.ledger-tab.on{background:var(--card);color:var(--green);box-shadow:0 1px 4px rgba(15,23,42,.08)}
+.ledger-tab .tcnt{background:var(--line);color:var(--ink);font-size:11px;font-weight:800;
+ padding:1px 7px;border-radius:999px;line-height:1.5;font-variant-numeric:tabular-nums}
+.ledger-tab.on .tcnt{background:var(--green-bg);color:var(--green)}
+.editbtn.inv-jump{background:var(--green-bg);color:var(--green);border-color:rgba(15,118,110,.28)}
+.editbtn.inv-jump:hover{filter:brightness(.97)}
+.cust-inv-table .mob-sub{display:none}
+.cust-inv-table .inv-acts{display:flex;gap:6px;align-items:center;justify-content:center}
 /* ---------- receipt preview modal ---------- */
 .inv-cards{display:none}
 .stmt-toolbar{display:flex;flex-direction:column;gap:9px;margin:6px 0 12px}
@@ -319,6 +333,8 @@ canvas{width:100%;height:260px;display:block}
  white-space:normal;position:static;background:#fff;color:#0f172a}
 .stmt-sheet .stmt .ledger th,.stmt-sheet .stmt .ledger td{padding:5px 6px}
 .stmt-sheet .stmt .ledger td.desc{min-width:155px}
+.stmt-sheet .stmt .ledger td.it-desc{min-width:175px}
+.stmt-sheet .stmt .inv-sub{display:block;font-size:10.5px;color:#475569;margin-top:2px;font-weight:400}
 .stmt-sheet .stmt th{background:#f1f5f9;font-weight:900}
 .stmt-sheet .stmt .c{text-align:center;white-space:nowrap}
 .stmt-sheet .stmt .nw{white-space:nowrap}
@@ -432,6 +448,20 @@ canvas{width:100%;height:260px;display:block}
  .inv-table .badge,.recent-table .badge{padding:2px 6px;font-size:10.5px}
  .inv-table .inv-acts .btn-items-desk{display:none}
  .inv-table .editbtn{min-height:28px;padding:3px 7px;font-size:11px;border-radius:7px}
+ .ledger-tabs{display:flex;width:100%}
+ .ledger-tab{flex:1;padding:6px 8px;font-size:12px;min-height:34px}
+ .cust-inv-table table{min-width:0;width:100%;table-layout:fixed}
+ .cust-inv-table th:nth-child(3),.cust-inv-table td:nth-child(3),
+ .cust-inv-table th:nth-child(4),.cust-inv-table td:nth-child(4),
+ .cust-inv-table th:nth-child(6),.cust-inv-table td:nth-child(6){display:none}
+ .cust-inv-table th:nth-child(1),.cust-inv-table td:nth-child(1){width:17%;text-align:center}
+ .cust-inv-table th:nth-child(2),.cust-inv-table td:nth-child(2){width:33%;white-space:normal}
+ .cust-inv-table th:nth-child(5),.cust-inv-table td:nth-child(5){width:29%;font-size:11.5px}
+ .cust-inv-table th:nth-child(7),.cust-inv-table td:nth-child(7){width:21%;text-align:center}
+ .cust-inv-table .mob-sub{display:block;font-size:10.5px;color:var(--muted);font-weight:400;line-height:1.3}
+ .cust-inv-table .badge{padding:2px 6px;font-size:10.5px}
+ .cust-inv-table .inv-acts .btn-items-desk{display:none}
+ .cust-inv-table .editbtn{min-height:28px;padding:3px 7px;font-size:11px;border-radius:7px}
  .pager{gap:6px;margin-top:10px;padding-top:8px}
  .pager-info{width:100%;text-align:center;font-size:11.5px}
  .pager-btns{width:100%;justify-content:center}
@@ -457,6 +487,7 @@ canvas{width:100%;height:260px;display:block}
  .stmt-toolbar .stmt-modes .chip{flex:1;min-width:0;padding:6px 8px;font-size:11.5px;min-height:34px}
  .stmt-toolbar .stmt-actions{display:grid;grid-template-columns:1fr 1fr;gap:7px}
  .stmt-toolbar .stmt-actions .btn{width:100%;padding:7px 8px;font-size:12px;min-height:36px}
+ .stmt-toolbar .stmt-actions .btn.full-mob{grid-column:1/-1}
  .stmt-toolbar .stmt-hint{grid-column:1/-1;margin-inline-start:0;text-align:center;font-size:11px}
  .stmt-preview-wrap{padding:7px;max-height:56vh}
  .stmt-sheet{padding:8px}
@@ -718,17 +749,30 @@ canvas{width:100%;height:260px;display:block}
      <button class="btn green small" onclick="viewStatement(LEDGER_CODE,'recent')">مشاهده رسید</button>
     </div>
     <div class="summary-strip" id="ledgerSummary"></div>
-    <div class="toolbar">
-     <input id="lq" placeholder="جستجو در شرح سند..." oninput="ledgerPage=1;renderLedger()" style="min-width:200px">
-     <input id="lfrom" class="dt-half" placeholder="از تاریخ 1405/01/01" inputmode="numeric" oninput="ledgerPage=1;renderLedger()">
-     <input id="lto" class="dt-half" placeholder="تا تاریخ 1405/12/29" inputmode="numeric" oninput="ledgerPage=1;renderLedger()">
-     <span class="sp"></span><span class="muted" id="lsum"></span>
+    <div class="ledger-tabs" role="tablist">
+     <button type="button" class="ledger-tab on" id="ledgerTabDocs" onclick="setLedgerTab('docs')">گردش حساب <span class="tcnt" id="ledgerDocsCnt">0</span></button>
+     <button type="button" class="ledger-tab" id="ledgerTabInvs" onclick="setLedgerTab('invs')">فاکتورهای طرف‌حساب <span class="tcnt" id="ledgerInvsCnt">0</span></button>
     </div>
-    <div class="wrap"><table><thead><tr>
-     <th>ردیف</th><th>شماره سند</th><th>تاریخ</th><th>شرح</th>
-     <th>بدهکار</th><th>بستانکار</th><th>مانده</th><th>وضعیت</th><th>عملیات</th>
-    </tr></thead><tbody id="ledger"></tbody></table></div>
-    <div class="pager" id="ledgerPager"></div>
+    <div id="ledgerDocsPane">
+     <div class="toolbar">
+      <input id="lq" placeholder="جستجو در شرح سند..." oninput="ledgerPage=1;renderLedger()" style="min-width:200px">
+      <input id="lfrom" class="dt-half" placeholder="از تاریخ 1405/01/01" inputmode="numeric" oninput="ledgerPage=1;renderLedger()">
+      <input id="lto" class="dt-half" placeholder="تا تاریخ 1405/12/29" inputmode="numeric" oninput="ledgerPage=1;renderLedger()">
+      <span class="sp"></span><span class="muted" id="lsum"></span>
+     </div>
+     <div class="wrap"><table><thead><tr>
+      <th>ردیف</th><th>شماره سند</th><th>تاریخ</th><th>شرح</th>
+      <th>بدهکار</th><th>بستانکار</th><th>مانده</th><th>وضعیت</th><th>عملیات</th>
+     </tr></thead><tbody id="ledger"></tbody></table></div>
+     <div class="pager" id="ledgerPager"></div>
+    </div>
+    <div id="ledgerInvsPane" class="hidden">
+     <div class="wrap cust-inv-table"><table><thead><tr>
+      <th>نوع</th><th>شماره فاکتور</th><th>تاریخ</th><th>شماره سند</th>
+      <th>مبلغ کل</th><th>نسیه</th><th>عملیات</th>
+     </tr></thead><tbody id="custInvsBody"></tbody></table></div>
+     <div class="pager" id="custInvsPager"></div>
+    </div>
    </div>
   </section>
 
@@ -843,7 +887,7 @@ canvas{width:100%;height:260px;display:block}
 <script>
 let DASH=null,CUST=[],INV=[],ACC=[],LEDGER=[],LEDGER_NAME='',LEDGER_CODE='',page=1,view='dash';
 let custFilter='',invFilter='',CHART_BARS=[];
-let custPage=1,ledgerPage=1,invPage=1,accPage=1;
+let custPage=1,ledgerPage=1,custInvsPage=1,invPage=1,accPage=1,ledgerTab='docs';
 const PAGE_SIZE=25;
 const $=id=>document.getElementById(id);
 const unit=()=>Number($('unit').value);
@@ -1259,7 +1303,7 @@ async function loadAll(){
   ['dashboard','customers','invoices','accounts'].map(x=>apiFetch('/api/'+x).then(r=>r.json())));
 }
 function rerender(){if(!DASH)return;renderDash();renderCust();renderInv();renderAcc();
- if(LEDGER.length){renderLedgerSummary();renderLedger();}if(typeof syncMobDrawer==='function')syncMobDrawer();}
+ if(LEDGER_CODE){renderLedgerSummary();renderLedger();renderCustInvs();}if(typeof syncMobDrawer==='function')syncMobDrawer();}
 
 const KPI_ICON={
  recv:'<path d="M12 3v13m0 0 5-5m-5 5-5-5"/><path d="M4 21h16"/>',
@@ -1428,11 +1472,58 @@ async function openLedger(code){
 }
 async function ledger(code,name){
  LEDGER=await (await apiFetch('/api/ledger?code='+encodeURIComponent(code))).json();
- LEDGER_NAME=name;LEDGER_CODE=code;ledgerPage=1;
+ LEDGER_NAME=name;LEDGER_CODE=code;ledgerPage=1;custInvsPage=1;
  $('ledgerCard').classList.remove('hidden');
  $('ledgerTitle').textContent='صورت‌حساب '+name;
- renderLedgerSummary();renderLedger();
+ renderLedgerSummary();renderLedger();renderCustInvs();
+ setLedgerTab('docs');
  $('ledgerCard').scrollIntoView({behavior:'smooth'});
+}
+function custInvoices(){
+ const c=CUST.find(x=>x.sarfasl===LEDGER_CODE);
+ if(!c)return [];
+ if(c.cust_code)return INV.filter(f=>f.cust===c.cust_code);
+ return INV.filter(f=>f.name&&f.name===c.name);
+}
+function findCustInvoiceForLine(r){
+ if(!r||!r.sanad)return null;
+ const sc=String(r.sanad).trim();
+ const list=custInvoices();
+ return list.find(f=>f.sanad&&String(f.sanad).trim()===sc)||null;
+}
+function setLedgerTab(tab){
+ ledgerTab=tab==='invs'?'invs':'docs';
+ $('ledgerTabDocs').classList.toggle('on',ledgerTab==='docs');
+ $('ledgerTabInvs').classList.toggle('on',ledgerTab==='invs');
+ $('ledgerDocsPane').classList.toggle('hidden',ledgerTab!=='docs');
+ $('ledgerInvsPane').classList.toggle('hidden',ledgerTab!=='invs');
+ if(ledgerTab==='invs')renderCustInvs();
+}
+function goCustInvsPage(p){custInvsPage=p;renderCustInvs();}
+function renderCustInvs(){
+ const rows=custInvoices();
+ $('ledgerDocsCnt').textContent=LEDGER.length.toLocaleString('en-US');
+ $('ledgerInvsCnt').textContent=rows.length.toLocaleString('en-US');
+ const pages=Math.max(1,Math.ceil(rows.length/PAGE_SIZE));
+ custInvsPage=Math.min(Math.max(1,custInvsPage),pages);
+ const shown=rows.slice((custInvsPage-1)*PAGE_SIZE,custInvsPage*PAGE_SIZE);
+ $('custInvsBody').innerHTML=shown.map(x=>{
+  const ti=invTypeInfo(x.type);
+  const nes=Number(x.nesieh);
+  return `<tr class="click" data-code="${escAttr(x.code)}" data-type="${escAttr(x.type)}" data-num="${escAttr(x.num)}"
+   onclick="invItems(this.dataset.code,this.dataset.type,this.dataset.num)">
+  <td><span class="badge ${ti.badge}">${ti.label}</span></td>
+  <td><b>#${esc(x.num)}</b><span class="mob-sub">${esc(x.date||'-')}</span></td>
+  <td>${esc(x.date||'-')}</td>
+  <td>${esc(x.sanad||'-')}</td>
+  <td class="num"><b>${fmt(x.sum)}</b>${nes>0?`<span class="mob-sub" style="color:var(--clay)">نسیه: ${fmt(nes)}</span>`:''}</td>
+  <td class="num">${nes>0?`<span class="neg">${fmt(nes)}</span>`:'<span class="muted">تسویه</span>'}</td>
+  <td><div class="inv-acts">
+   <button class="editbtn btn-items-desk inv-jump" data-code="${escAttr(x.code)}" data-type="${escAttr(x.type)}" data-num="${escAttr(x.num)}" onclick="event.stopPropagation();invItems(this.dataset.code,this.dataset.type,this.dataset.num)">مشاهده فاکتور</button>
+   <button class="editbtn" data-code="${escAttr(x.code)}" data-type="${escAttr(x.type)}" onclick="event.stopPropagation();editInvoice(this.dataset.code,this.dataset.type)">ویرایش</button>
+  </div></td></tr>`;}).join('')
+  ||'<tr><td colspan="7" class="muted">فاکتوری برای این طرف‌حساب ثبت نشده است.</td></tr>';
+ renderPager('custInvsPager',rows.length,custInvsPage,PAGE_SIZE,'goCustInvsPage');
 }
 function ledgerTotals(rows){
  return {bed:rows.reduce((s,r)=>s+Number(r.bed),0),
@@ -1463,13 +1554,16 @@ function renderLedger(){
  ledgerPage=Math.min(Math.max(1,ledgerPage),pages);
  const shown=rows.slice((ledgerPage-1)*PAGE_SIZE,ledgerPage*PAGE_SIZE);
  $('lsum').textContent=rows.length+' از '+LEDGER.length+' سند';
+ $('ledgerDocsCnt').textContent=LEDGER.length.toLocaleString('en-US');
  $('ledger').innerHTML=shown.map(r=>{const b=Number(r.balance);
+  const inv=findCustInvoiceForLine(r);
+  const invBtn=inv?`<button class="editbtn inv-jump" data-code="${escAttr(inv.code)}" data-type="${escAttr(inv.type)}" data-num="${escAttr(inv.num)}" onclick="invItems(this.dataset.code,this.dataset.type,this.dataset.num)">فاکتور</button>`:'';
   return `<tr><td>${r._i+1}</td><td>${esc(r.sanad)}</td><td>${esc(r.date)}</td><td>${esc(r.comment)}</td>
   <td class="num">${Number(r.bed)?fmt(r.bed):'-'}</td>
   <td class="num">${Number(r.bes)?fmt(r.bes):'-'}</td>
   <td class="num ${b>=0?'pos':'neg'}">${fmt(Math.abs(b))}</td>
   <td>${statusBadge(b)}</td>
-  <td><button class="editbtn" data-sanad="${escAttr(r.sanad)}" data-idx="${escAttr(r.index)}" onclick="editLine(this.dataset.sanad,this.dataset.idx)">ویرایش</button>
+  <td>${invBtn} <button class="editbtn" data-sanad="${escAttr(r.sanad)}" data-idx="${escAttr(r.index)}" onclick="editLine(this.dataset.sanad,this.dataset.idx)">ویرایش</button>
   <button class="editbtn danger" data-sanad="${escAttr(r.sanad)}" data-idx="${escAttr(r.index)}" onclick="deleteLine(this.dataset.sanad,this.dataset.idx)">حذف</button></td></tr>`}).join('')
   ||'<tr><td colspan="9" class="muted">سندی با این فیلتر نیست.</td></tr>';
  renderPager('ledgerPager',rows.length,ledgerPage,PAGE_SIZE,'goLedgerPage');
@@ -1521,7 +1615,7 @@ function renderInv(){
   <td class="num"><b>${fmt(x.sum)}</b>${nes>0?`<span class="mob-sub" style="color:var(--clay)">نسیه: ${fmt(nes)}</span>`:''}</td>
   <td class="num">${nes>0?`<span class="neg">${fmt(nes)}</span>`:'<span class="muted">تسویه</span>'}</td>
   <td><div class="inv-acts">
-   <button class="editbtn btn-items-desk" data-code="${escAttr(x.code)}" data-type="${escAttr(x.type)}" data-num="${escAttr(x.num)}" onclick="event.stopPropagation();invItems(this.dataset.code,this.dataset.type,this.dataset.num)">اقلام</button>
+   <button class="editbtn btn-items-desk inv-jump" data-code="${escAttr(x.code)}" data-type="${escAttr(x.type)}" data-num="${escAttr(x.num)}" onclick="event.stopPropagation();invItems(this.dataset.code,this.dataset.type,this.dataset.num)">مشاهده</button>
    <button class="editbtn" data-code="${escAttr(x.code)}" data-type="${escAttr(x.type)}" onclick="event.stopPropagation();editInvoice(this.dataset.code,this.dataset.type)">ویرایش</button>
   </div></td></tr>`;}).join('')
   ||'<tr><td colspan="7" class="muted">فاکتوری با این فیلتر نیست.</td></tr>';
@@ -1533,9 +1627,103 @@ function exportInv(){
    ...invRows().map(x=>[invTypeInfo(x.type).label,x.num,x.date,x.name,x.sum,x.naghd,x.check,x.nesieh,x.takhfif,x.sanad])]);
  toast('فایل فاکتورها دانلود شد');
 }
+let INV_STATE=null;
+function buildInvoiceReceiptData(code,type,num,f,items){
+ const ti=invTypeInfo(type);
+ const itemsTotal=items.reduce((s,i)=>s+Number(i.total),0);
+ const totalQty=items.reduce((s,i)=>s+Number(i.qty),0);
+ const grandTotal=f?Number(f.sum):itemsTotal;
+ const nesieh=f?Number(f.nesieh):0;
+ const naghd=f?Number(f.naghd):0;
+ const chk=f?Number(f.check):0;
+ const takhfif=f?Number(f.takhfif):0;
+ const custName=(f&&f.name)||'بدون نام';
+ const custCode=(f&&f.cust)||'-';
+ const invDate=(f&&f.date)||'-';
+ const sanadCode=(f&&f.sanad)||'-';
+ const today=new Intl.DateTimeFormat('fa-IR-u-nu-latn',{year:'numeric',month:'2-digit',day:'2-digit'})
+  .format(new Date()).replace(/-/g,'/');
+ const settleLabel=nesieh>0?`مانده نسیه: ${fmtR(nesieh)} ریال`:'تسویه شده';
+ const summaryRows=[];
+ if(items.length)summaryRows.push(['جمع مبلغ اقلام',fmtR(itemsTotal)]);
+ if(takhfif>0)summaryRows.push(['تخفیف فاکتور',fmtR(takhfif)]);
+ summaryRows.push(['مبلغ نهایی فاکتور',fmtR(grandTotal)]);
+ if(naghd>0)summaryRows.push(['پرداخت نقدی',fmtR(naghd)]);
+ if(chk>0)summaryRows.push(['پرداخت چکی',fmtR(chk)]);
+ summaryRows.push(['مانده نسیه (بدهی فاکتور)',nesieh>0?fmtR(nesieh):'۰ (تسویه)']);
+ const normItems=items.map((i,idx)=>{
+  const nm=i.art_name||i.comment||(i.art?'کد '+i.art:'-');
+  const cmt=(i.comment&&i.comment!==nm)?i.comment:'';
+  return {idx:idx+1,art:i.art||'-',name:nm,comment:cmt,qty:Number(i.qty),price:Number(i.price),total:Number(i.total)};
+ });
+ const title=`فاکتور ${ti.label}`;
+ const html=`<div class="stmt">
+  <h1>${esc(title)}</h1><div class="rule"></div>
+  <div class="meta">
+   <div class="big">طرف‌حساب: <b>${esc(custName)}</b></div>
+   <div>شماره فاکتور: <b>${esc(num)}</b></div>
+   <div>کد طرف‌حساب: <b>${esc(custCode)}</b></div>
+   <div>تاریخ فاکتور: <b>${esc(invDate)}</b></div>
+   <div>شماره سند: <b>${esc(sanadCode)}</b></div>
+   <div>تاریخ چاپ: <b>${today}</b></div>
+  </div>
+  <div class="stmt-note"><span>اقلام فاکتور (${normItems.length} قلم)</span><span>وضعیت: ${esc(settleLabel)}</span></div>
+  ${normItems.length?`<div class="stmt-tbl-wrap"><table class="ledger"><thead><tr>
+    <th class="c">ردیف</th><th class="c">کد کالا</th><th>نام کالا / شرح</th>
+    <th class="c">تعداد</th><th class="num">فی واحد - ریال</th><th class="num">جمع - ریال</th>
+   </tr></thead><tbody>
+   ${normItems.map(it=>`<tr>
+    <td class="c">${it.idx}</td>
+    <td class="c nw">${esc(it.art)}</td>
+    <td class="it-desc"><b>${esc(it.name)}</b>${it.comment?`<span class="inv-sub">${esc(it.comment)}</span>`:''}</td>
+    <td class="c nw">${it.qty.toLocaleString('en-US')}</td>
+    <td class="num">${fmtR(it.price)}</td>
+    <td class="num"><b>${fmtR(it.total)}</b></td></tr>`).join('')}
+   </tbody><tfoot><tr>
+    <td colspan="3"><b>جمع اقلام (${normItems.length} قلم)</b></td>
+    <td class="c"><b>${totalQty.toLocaleString('en-US')}</b></td>
+    <td></td>
+    <td class="num"><b>${fmtR(itemsTotal)}</b></td>
+   </tr></tfoot></table></div>`
+   :'<p class="muted" style="text-align:center;margin:14px 0">قلمی برای این فاکتور ثبت نشده است.</p>'}
+  <table class="sum" style="margin-top:14px"><thead><tr><th>خلاصه مالی و تسویه</th><th class="num">مبلغ - ریال</th></tr></thead><tbody>
+   ${summaryRows.map(([l,v])=>`<tr><td>${esc(l)}</td><td class="num">${esc(v)}</td></tr>`).join('')}
+  </tbody></table>
+  <div class="balance-box">
+   <div class="t">مبلغ کل ${esc(title)}</div>
+   <div class="v">${fmtR(grandTotal)} ریال</div>
+   <div class="u">معادل ${fmtR(grandTotal/10)} تومان${nesieh>0?` — مانده نسیه: ${fmtR(nesieh)} ریال`:' — تسویه کامل'}</div>
+  </div>
+  <div class="sign"><span>امضای صادرکننده / فروشنده: ....................</span>
+   <span>امضای خریدار / طرف‌حساب: ....................</span></div>
+  <div class="foot">بر اساس فایل پشتیبان حسابداری هلو — ${esc(DASH?DASH.file:'')}</div>
+ </div>`;
+ return {code,type,num,ti,title,f,items:normItems,itemsTotal,totalQty,grandTotal,nesieh,custName,custCode,invDate,sanadCode,today,settleLabel,summaryRows,html};
+}
+function renderInvModal(){
+ if(!INV_STATE)return;
+ const d=buildInvoiceReceiptData(INV_STATE.code,INV_STATE.type,INV_STATE.num,INV_STATE.f,INV_STATE.items);
+ INV_STATE.last=d;
+ $('printArea').innerHTML=d.html;
+ const missingArtTable=INV_STATE.items.length&&INV_STATE.items.every(i=>!i.art_name)&&
+  (!CACHED_BUNDLE||(CACHED_BUNDLE.cacheVer||1)<2||
+   !Array.from($('tsel').options).some(o=>/article|kala|goods|product/i.test(o.value)));
+ const warnHtml=missingArtTable?`<div class="up-alert" style="max-width:none;margin:0 0 10px">
+  <span>جدول کالاها در کش قبلی ناقص ذخیره شده است؛ دکمه «تغییر فایل پشتیبان» را بزنید و فایل بکاپ را یک‌بار دیگر بارگذاری کنید تا نام همه کالاها بازیابی شود.</span>
+ </div>`:'';
+ const body=`<div class="stmt-toolbar">
+   <div class="stmt-actions">
+    <button type="button" class="btn green small" onclick="downloadInvoicePng()">دانلود تصویر فاکتور (PNG)</button>
+    <button type="button" class="btn ghost small" onclick="window.print()">چاپ / ذخیره PDF</button>
+    ${d.f?`<button type="button" class="btn ghost small full-mob" data-code="${escAttr(d.f.code)}" data-type="${escAttr(d.f.type)}" onclick="closeModal();editInvoice(this.dataset.code,this.dataset.type)">ویرایش مبلغ فاکتور</button>`:''}
+   </div>
+  </div>
+  ${warnHtml}
+  <div class="stmt-preview-wrap"><div class="stmt-sheet">${d.html}</div></div>`;
+ openModal(`پیش‌نمایش ${d.title} شماره ${d.num}`,body,null,true);
+}
 async function invItems(code,type,num){
  const f=INV.find(x=>x.code===code&&x.type===type);
- const ti=invTypeInfo(type);
  let items=[];
  try{
   const r=await apiFetch(`/api/invoice-items?code=${encodeURIComponent(code)}&type=${encodeURIComponent(type)}`);
@@ -1543,40 +1731,8 @@ async function invItems(code,type,num){
   if(!r.ok)throw new Error(data.error||'خطا در خواندن اقلام فاکتور');
   items=Array.isArray(data)?data:[];
  }catch(e){return toast(e.message||'خطا در دریافت اقلام فاکتور');}
- const total=items.reduce((s,i)=>s+Number(i.total),0);
- const metaCell=(t,v,cls='')=>`<div class="inv-meta-cell"><div class="t">${t}</div><div class="v ${cls}">${v}</div></div>`;
- const metaHtml=f?`<div class="inv-meta-grid">
-  ${metaCell('طرف‌حساب',esc(f.name||'بدون نام'))}
-  ${metaCell('تاریخ',esc(f.date||'-'))}
-  ${metaCell('مبلغ کل ('+unitName()+')',fmt(f.sum),'pos')}
-  ${metaCell('نسیه ('+unitName()+')',Number(f.nesieh)>0?fmt(f.nesieh):'تسویه',Number(f.nesieh)>0?'neg':'')}
-  ${Number(f.naghd)>0?metaCell('نقدی',fmt(f.naghd)):''}
-  ${Number(f.check)>0?metaCell('چک',fmt(f.check)):''}
-  ${Number(f.takhfif)>0?metaCell('تخفیف',fmt(f.takhfif)):''}
- </div>`:'';
- const missingArtTable=items.length&&items.every(i=>!i.art_name)&&
-  (!CACHED_BUNDLE||(CACHED_BUNDLE.cacheVer||1)<2||
-   !Array.from($('tsel').options).some(o=>/article|kala|goods|product/i.test(o.value)));
- const warnHtml=missingArtTable?`<div class="up-alert" style="max-width:none;margin:0 0 10px">
-  <span>جدول کالاها در کش قبلی ناقص ذخیره شده است؛ دکمه «تغییر فایل پشتیبان» را بزنید و فایل بکاپ را یک‌بار دیگر بارگذاری کنید تا نام همه کالاها بازیابی شود.</span>
- </div>`:'';
- const tblHtml=items.length?`${warnHtml}<div class="wrap items-wrap"><table class="items-tbl"><thead><tr>
-  <th>ردیف</th><th>نام کالا</th><th>تعداد</th><th>قیمت واحد</th><th>جمع</th><th class="it-cmt-h">توضیح</th></tr></thead><tbody>`+
-  items.map((i,idx)=>{
-   const nm=i.art_name||i.comment||(i.art?'کد '+i.art:'-');
-   const cmt=(i.comment&&i.comment!==nm)?i.comment:'-';
-   return `<tr><td>${idx+1}</td>
-   <td class="it-name"><b>${esc(nm)}</b>${i.art?`<span class="it-code">کد کالا: ${esc(i.art)}</span>`:''}</td>
-   <td class="num">${Number(i.qty).toLocaleString('en-US')}</td>
-   <td class="num">${fmt(i.price)}</td><td class="num"><b>${fmt(i.total)}</b></td>
-   <td class="it-cmt">${esc(cmt)}</td></tr>`;
-  }).join('')+
-  `</tbody></table></div><div class="items-foot">
-   <span>تعداد اقلام: <b>${items.length}</b> — جمع اقلام: <b>${fmt(total)} ${unitName()}</b></span>
-   ${f?`<button type="button" class="btn ghost small" data-code="${escAttr(f.code)}" data-type="${escAttr(f.type)}" onclick="closeModal();editInvoice(this.dataset.code,this.dataset.type)">ویرایش مبلغ فاکتور</button>`:''}
-  </div>`
-  :'<p class="muted">قلمی برای این فاکتور ثبت نشده است.</p>';
- openModal(`فاکتور ${ti.label} شماره ${num}`,metaHtml+tblHtml,null,true);
+ INV_STATE={code,type,num,f,items};
+ renderInvModal();
 }
 function goAccPage(p){accPage=p;renderAcc();}
 function renderAcc(){
@@ -1770,6 +1926,168 @@ function wrapCanvasText(ctx,text,maxW){
  if(cur)lines.push(cur);
  return lines.length?lines:['-'];
 }
+function drawCanvasChrome(ctx,W,H,padX,title){
+ ctx.fillStyle='#ffffff'; ctx.fillRect(0,0,W,H);
+ ctx.strokeStyle='#0f172a'; ctx.lineWidth=2.5; ctx.strokeRect(20,20,W-40,H-40);
+ ctx.fillStyle='#0f172a'; ctx.textAlign='center';
+ ctx.font='900 25px Vazirmatn, Tahoma';
+ ctx.fillText(title,W/2,54);
+ ctx.beginPath(); ctx.moveTo(padX,76); ctx.lineTo(W-padX,76); ctx.lineWidth=2; ctx.stroke();
+}
+function drawCanvasTableVLines(ctx,cols,top,h,color,startIdx=1){
+ ctx.strokeStyle=color;ctx.lineWidth=1;
+ for(let j=startIdx;j<cols.length;j++){
+  const x=cols[j].x2;
+  ctx.beginPath();ctx.moveTo(x,top);ctx.lineTo(x,top+h);ctx.stroke();
+ }
+}
+function drawCanvasSummaryTable(ctx,W,padX,tableW,sy,headerRight,headerLeft,rows,rowH=32){
+ const sumTableH=34+rows.length*rowH;
+ ctx.fillStyle='#f1f5f9'; ctx.fillRect(padX,sy,tableW,34);
+ ctx.strokeStyle='#64748b'; ctx.lineWidth=1; ctx.strokeRect(padX,sy,tableW,sumTableH);
+ ctx.fillStyle='#0f172a'; ctx.font='700 13.5px Vazirmatn, Tahoma';
+ ctx.textAlign='right'; ctx.fillText(headerRight,W-padX-12,sy+17);
+ ctx.textAlign='left'; ctx.fillText(headerLeft,padX+12,sy+17);
+ rows.forEach(([lbl,val],idx)=>{
+  const ry=sy+34+idx*rowH;
+  if(idx%2===1){ctx.fillStyle='#f8fafc';ctx.fillRect(padX,ry,tableW,rowH);}
+  ctx.strokeStyle='#cbd5e1';ctx.beginPath();ctx.moveTo(padX,ry);ctx.lineTo(W-padX,ry);ctx.stroke();
+  ctx.fillStyle='#0f172a';
+  ctx.textAlign='right';ctx.font='400 13.5px Vazirmatn, Tahoma';ctx.fillText(lbl,W-padX-12,ry+rowH/2,tableW-230);
+  ctx.textAlign='left';ctx.font='700 13.5px Vazirmatn, Tahoma';ctx.fillText(val,padX+12,ry+rowH/2,200);
+ });
+ return sy+sumTableH;
+}
+function drawCanvasBalanceBox(ctx,W,padX,tableW,balY,title,mainVal,subVal){
+ ctx.fillStyle='#f8fafc'; ctx.fillRect(padX,balY,tableW,110);
+ ctx.strokeStyle='#0f172a'; ctx.lineWidth=2; ctx.strokeRect(padX,balY,tableW,110);
+ ctx.fillStyle='#0f172a'; ctx.textAlign='center';
+ ctx.font='900 17px Vazirmatn, Tahoma'; ctx.fillText(title,W/2,balY+27,tableW-24);
+ ctx.font='900 28px Vazirmatn, Tahoma'; ctx.fillText(mainVal,W/2,balY+62,tableW-24);
+ ctx.fillStyle='#475569'; ctx.font='700 13.5px Vazirmatn, Tahoma';
+ ctx.fillText(subVal,W/2,balY+92,tableW-24);
+ return balY+110;
+}
+function drawCanvasFooter(ctx,W,padX,tableW,footTop,sigRight,sigLeft){
+ ctx.fillStyle='#0f172a'; ctx.font='400 13px Vazirmatn, Tahoma';
+ ctx.textAlign='right'; ctx.fillText(sigRight,W-padX,footTop+16);
+ ctx.textAlign='left'; ctx.fillText(sigLeft,padX,footTop+16);
+ ctx.strokeStyle='#cbd5e1'; ctx.lineWidth=1;
+ ctx.beginPath(); ctx.moveTo(padX,footTop+42); ctx.lineTo(W-padX,footTop+42); ctx.stroke();
+ ctx.fillStyle='#64748b'; ctx.textAlign='center'; ctx.font='400 12px Vazirmatn, Tahoma';
+ ctx.fillText('بر اساس فایل پشتیبان حسابداری هلو — '+(DASH?DASH.file:''),W/2,footTop+64,tableW);
+}
+async function downloadInvoicePng(){
+ if(!INV_STATE||!INV_STATE.last)return;
+ const d=INV_STATE.last;
+ if(document.fonts&&document.fonts.ready)await document.fonts.ready;
+ const W=1120,padX=44,tableW=W-padX*2;
+ const scratch=document.createElement('canvas').getContext('2d');
+ scratch.direction='rtl';
+ const cols=[
+  {k:'idx',label:'ردیف',w:56,align:'center'},
+  {k:'art',label:'کد کالا',w:106,align:'center'},
+  {k:'name',label:'نام کالا / شرح',w:410,align:'right'},
+  {k:'qty',label:'تعداد',w:90,align:'center'},
+  {k:'price',label:'فی واحد (ریال)',w:175,align:'left'},
+  {k:'total',label:'جمع (ریال)',w:195,align:'left'}
+ ];
+ let rx=W-padX;
+ for(const c of cols){c.x2=rx;c.x1=rx-c.w;rx=c.x1;}
+ scratch.font='700 14.5px Vazirmatn, Tahoma';
+ const nameLines=wrapCanvasText(scratch,'طرف‌حساب: '+d.custName,630);
+ const metaStartY=104;
+ const metaRow2Y=metaStartY+Math.max(1,nameLines.length)*24+4;
+ const metaRow3Y=metaRow2Y+26;
+ const noteY=metaRow3Y+34;
+ const tblStartY=noteY+18;
+ const lineH=20,cellPadY=9;
+ const laidRows=[];
+ let totalRowsH=0;
+ scratch.font='400 12.5px Vazirmatn, Tahoma';
+ for(const it of d.items){
+  const label=it.comment?(it.name+' — '+it.comment):it.name;
+  const lines=wrapCanvasText(scratch,label,cols[2].w-20);
+  const h=Math.max(34,lines.length*lineH+cellPadY*2);
+  laidRows.push({it,lines,h});
+  totalRowsH+=h;
+ }
+ const itemsBlockH=d.items.length?(38+totalRowsH+36):38;
+ const sy=tblStartY+itemsBlockH+20;
+ const sumEndY=sy+34+d.summaryRows.length*32;
+ const balY=sumEndY+18;
+ const footTop=balY+110+26;
+ const H=footTop+92;
+ const dpr=H>7500?1:2;
+ const cv=document.createElement('canvas');
+ cv.width=Math.round(W*dpr); cv.height=Math.round(H*dpr);
+ const ctx=cv.getContext('2d');
+ ctx.scale(dpr,dpr); ctx.direction='rtl'; ctx.textBaseline='middle';
+ drawCanvasChrome(ctx,W,H,padX,d.title);
+ ctx.fillStyle='#0f172a'; ctx.font='700 14.5px Vazirmatn, Tahoma';
+ ctx.textAlign='right';
+ nameLines.forEach((ln,idx)=>ctx.fillText(ln,W-padX,metaStartY+idx*24));
+ ctx.fillText('کد طرف‌حساب: '+d.custCode+'   |   شماره سند: '+d.sanadCode,W-padX,metaRow2Y,630);
+ ctx.fillText('وضعیت تسویه: '+d.settleLabel,W-padX,metaRow3Y,630);
+ ctx.textAlign='left';
+ ctx.fillText('شماره فاکتور: '+d.num,padX,metaStartY,360);
+ ctx.fillText('تاریخ فاکتور: '+d.invDate,padX,metaRow2Y,360);
+ ctx.fillText('تاریخ چاپ: '+d.today,padX,metaRow3Y,360);
+ ctx.fillStyle='#334155'; ctx.font='700 13px Vazirmatn, Tahoma';
+ ctx.textAlign='right'; ctx.fillText(`اقلام فاکتور (${d.items.length} قلم)`,W-padX,noteY);
+ let y=tblStartY;
+ if(laidRows.length){
+  ctx.fillStyle='#e2e8f0'; ctx.fillRect(padX,y,tableW,38);
+  ctx.strokeStyle='#334155'; ctx.lineWidth=1.2; ctx.strokeRect(padX,y,tableW,38);
+  drawCanvasTableVLines(ctx,cols,y,38,'#94a3b8');
+  ctx.fillStyle='#0f172a'; ctx.font='900 12.5px Vazirmatn, Tahoma';
+  for(const col of cols){
+   ctx.textAlign=col.align;
+   const tx=col.align==='center'?(col.x1+col.x2)/2:(col.align==='right'?col.x2-10:col.x1+10);
+   ctx.fillText(col.label,tx,y+19,col.w-12);
+  }
+  y+=38;
+  laidRows.forEach(({it,lines,h},idx)=>{
+   ctx.fillStyle=idx%2===1?'#f8fafc':'#ffffff';
+   ctx.fillRect(padX,y,tableW,h);
+   ctx.strokeStyle='#cbd5e1'; ctx.lineWidth=1; ctx.strokeRect(padX,y,tableW,h);
+   drawCanvasTableVLines(ctx,cols,y,h,'#e2e8f0');
+   ctx.fillStyle='#0f172a'; ctx.font='400 12.5px Vazirmatn, Tahoma';
+   const cy=y+h/2;
+   ctx.textAlign='center';
+   ctx.fillText(String(it.idx),(cols[0].x1+cols[0].x2)/2,cy,cols[0].w-10);
+   ctx.fillText(String(it.art||'-'),(cols[1].x1+cols[1].x2)/2,cy,cols[1].w-10);
+   ctx.textAlign='right';
+   lines.forEach((ln,li)=>ctx.fillText(ln,cols[2].x2-10,y+cellPadY+lineH/2+li*lineH));
+   ctx.textAlign='center';
+   ctx.fillText(it.qty.toLocaleString('en-US'),(cols[3].x1+cols[3].x2)/2,cy,cols[3].w-10);
+   ctx.textAlign='left';
+   ctx.fillText(fmtR(it.price),cols[4].x1+10,cy,cols[4].w-14);
+   ctx.font='700 12.5px Vazirmatn, Tahoma';
+   ctx.fillText(fmtR(it.total),cols[5].x1+10,cy,cols[5].w-14);
+   y+=h;
+  });
+  ctx.fillStyle='#f1f5f9'; ctx.fillRect(padX,y,tableW,36);
+  ctx.strokeStyle='#334155'; ctx.lineWidth=1.2; ctx.strokeRect(padX,y,tableW,36);
+  drawCanvasTableVLines(ctx,cols,y,36,'#334155',3);
+  ctx.fillStyle='#0f172a'; ctx.font='900 12.5px Vazirmatn, Tahoma';
+  ctx.textAlign='right'; ctx.fillText(`جمع اقلام (${d.items.length} قلم)`,cols[0].x2-10,y+18);
+  ctx.textAlign='center'; ctx.fillText(d.totalQty.toLocaleString('en-US'),(cols[3].x1+cols[3].x2)/2,y+18,cols[3].w-10);
+  ctx.textAlign='left'; ctx.fillText(fmtR(d.itemsTotal),cols[5].x1+10,y+18,cols[5].w-14);
+ }else{
+  ctx.fillStyle='#64748b'; ctx.textAlign='center'; ctx.font='700 13px Vazirmatn, Tahoma';
+  ctx.fillText('قلمی برای این فاکتور ثبت نشده است.',W/2,y+18);
+ }
+ drawCanvasSummaryTable(ctx,W,padX,tableW,sy,'خلاصه مالی و تسویه','مقدار / مبلغ (ریال)',d.summaryRows);
+ drawCanvasBalanceBox(ctx,W,padX,tableW,balY,'مبلغ کل '+d.title,fmtR(d.grandTotal)+' ریال',
+  'معادل '+fmtR(d.grandTotal/10)+' تومان'+(d.nesieh>0?' — مانده نسیه: '+fmtR(d.nesieh)+' ریال':' — تسویه کامل'));
+ drawCanvasFooter(ctx,W,padX,tableW,footTop,'امضای صادرکننده / فروشنده: ....................','امضای خریدار / طرف‌حساب: ....................');
+ const a=document.createElement('a');
+ a.href=cv.toDataURL('image/png');
+ a.download=('فاکتور-'+d.ti.label+'-'+d.num).replace(/\s+/g,'-')+'.png';
+ a.click();
+ toast('تصویر فاکتور دانلود شد');
+}
 async function downloadReceiptPng(){
  if(!STMT_STATE||!STMT_STATE.last)return;
  const d=STMT_STATE.last;
@@ -1834,14 +2152,7 @@ async function downloadReceiptPng(){
  ctx.scale(dpr,dpr);
  ctx.direction='rtl';
  ctx.textBaseline='middle';
-
- ctx.fillStyle='#ffffff'; ctx.fillRect(0,0,W,H);
- ctx.strokeStyle='#0f172a'; ctx.lineWidth=2.5; ctx.strokeRect(20,20,W-40,H-40);
-
- ctx.fillStyle='#0f172a'; ctx.textAlign='center';
- ctx.font='900 25px Vazirmatn, Tahoma';
- ctx.fillText('صورت‌حساب طرف‌حساب',W/2,54);
- ctx.beginPath(); ctx.moveTo(padX,76); ctx.lineTo(W-padX,76); ctx.lineWidth=2; ctx.stroke();
+ drawCanvasChrome(ctx,W,H,padX,'صورت‌حساب طرف‌حساب');
 
  ctx.font='700 14.5px Vazirmatn, Tahoma';
  ctx.textAlign='right';
@@ -1851,27 +2162,8 @@ async function downloadReceiptPng(){
  ctx.fillText('تاریخ گزارش: '+d.today,padX,metaStartY,360);
  ctx.fillText('بازه: '+d.from+' تا '+d.to+' ('+d.rows.length+(d.isFiltered?' از '+d.all.length:'')+' سند)',padX,metaRow2Y,380);
 
- ctx.fillStyle='#f1f5f9'; ctx.fillRect(padX,sy,tableW,34);
- ctx.strokeStyle='#64748b'; ctx.lineWidth=1; ctx.strokeRect(padX,sy,tableW,sumTableH);
- ctx.fillStyle='#0f172a'; ctx.font='700 13.5px Vazirmatn, Tahoma';
- ctx.textAlign='right'; ctx.fillText('شرح',W-padX-12,sy+17);
- ctx.textAlign='left'; ctx.fillText('مقدار / مبلغ (ریال)',padX+12,sy+17);
- d.summaryRows.forEach(([lbl,val],idx)=>{
-  const ry=sy+34+idx*sumRowH;
-  if(idx%2===1){ctx.fillStyle='#f8fafc';ctx.fillRect(padX,ry,tableW,sumRowH);}
-  ctx.strokeStyle='#cbd5e1';ctx.beginPath();ctx.moveTo(padX,ry);ctx.lineTo(W-padX,ry);ctx.stroke();
-  ctx.fillStyle='#0f172a';
-  ctx.textAlign='right';ctx.font='400 13.5px Vazirmatn, Tahoma';ctx.fillText(lbl,W-padX-12,ry+sumRowH/2,tableW-230);
-  ctx.textAlign='left';ctx.font='700 13.5px Vazirmatn, Tahoma';ctx.fillText(val,padX+12,ry+sumRowH/2,200);
- });
-
- ctx.fillStyle='#f8fafc'; ctx.fillRect(padX,balY,tableW,110);
- ctx.strokeStyle='#0f172a'; ctx.lineWidth=2; ctx.strokeRect(padX,balY,tableW,110);
- ctx.fillStyle='#0f172a'; ctx.textAlign='center';
- ctx.font='900 17px Vazirmatn, Tahoma'; ctx.fillText(d.status,W/2,balY+27,tableW-24);
- ctx.font='900 28px Vazirmatn, Tahoma'; ctx.fillText(fmtR(Math.abs(d.balAll))+' ریال',W/2,balY+62,tableW-24);
- ctx.fillStyle='#475569'; ctx.font='700 13.5px Vazirmatn, Tahoma';
- ctx.fillText('معادل '+fmtR(Math.abs(d.balAll)/10)+' تومان',W/2,balY+92,tableW-24);
+ drawCanvasSummaryTable(ctx,W,padX,tableW,sy,'شرح','مقدار / مبلغ (ریال)',d.summaryRows,sumRowH);
+ drawCanvasBalanceBox(ctx,W,padX,tableW,balY,d.status,fmtR(Math.abs(d.balAll))+' ریال','معادل '+fmtR(Math.abs(d.balAll)/10)+' تومان');
 
  let y=tblStartY;
  if(showTable&&laidRows.length){
@@ -1883,16 +2175,9 @@ async function downloadReceiptPng(){
    ctx.textAlign='left';
    ctx.fillText('مانده کل حساب در کادر بالا درج شده است',padX,noteY);
   }
-  const drawVLines=(top,h,color)=>{
-   ctx.strokeStyle=color;ctx.lineWidth=1;
-   for(let j=1;j<cols.length;j++){
-    const x=cols[j].x2;
-    ctx.beginPath();ctx.moveTo(x,top);ctx.lineTo(x,top+h);ctx.stroke();
-   }
-  };
   ctx.fillStyle='#e2e8f0'; ctx.fillRect(padX,y,tableW,38);
   ctx.strokeStyle='#334155'; ctx.lineWidth=1.2; ctx.strokeRect(padX,y,tableW,38);
-  drawVLines(y,38,'#94a3b8');
+  drawCanvasTableVLines(ctx,cols,y,38,'#94a3b8');
   ctx.fillStyle='#0f172a'; ctx.font='900 12.5px Vazirmatn, Tahoma';
   for(const col of cols){
    ctx.textAlign=col.align;
@@ -1906,7 +2191,7 @@ async function downloadReceiptPng(){
    ctx.fillStyle=idx%2===1?'#f8fafc':'#ffffff';
    ctx.fillRect(padX,y,tableW,h);
    ctx.strokeStyle='#cbd5e1'; ctx.lineWidth=1; ctx.strokeRect(padX,y,tableW,h);
-   drawVLines(y,h,'#e2e8f0');
+   drawCanvasTableVLines(ctx,cols,y,h,'#e2e8f0');
    ctx.fillStyle='#0f172a'; ctx.font='400 12.5px Vazirmatn, Tahoma';
    const cy=y+h/2;
    ctx.textAlign='center';
@@ -1945,13 +2230,7 @@ async function downloadReceiptPng(){
   ctx.fillText('سندی در این بازه ثبت نشده است.',W/2,y+18);
  }
 
- ctx.fillStyle='#0f172a'; ctx.font='400 13px Vazirmatn, Tahoma';
- ctx.textAlign='right'; ctx.fillText('امضای صادرکننده: ....................',W-padX,footTop+16);
- ctx.textAlign='left'; ctx.fillText('امضای طرف‌حساب: ....................',padX,footTop+16);
- ctx.strokeStyle='#cbd5e1'; ctx.lineWidth=1;
- ctx.beginPath(); ctx.moveTo(padX,footTop+42); ctx.lineTo(W-padX,footTop+42); ctx.stroke();
- ctx.fillStyle='#64748b'; ctx.textAlign='center'; ctx.font='400 12px Vazirmatn, Tahoma';
- ctx.fillText('بر اساس فایل پشتیبان حسابداری هلو — '+(DASH?DASH.file:''),W/2,footTop+64,tableW);
+ drawCanvasFooter(ctx,W,padX,tableW,footTop,'امضای صادرکننده: ....................','امضای طرف‌حساب: ....................');
 
  const a=document.createElement('a');
  a.href=cv.toDataURL('image/png');
@@ -2035,7 +2314,7 @@ async function refreshAll(){
  rerender();
  if(LEDGER_CODE){const c=CUST.find(x=>x.sarfasl===LEDGER_CODE);
   if(c){LEDGER=await (await apiFetch('/api/ledger?code='+encodeURIComponent(c.sarfasl))).json();
-   LEDGER_NAME=c.name;renderLedgerSummary();renderLedger();}}
+   LEDGER_NAME=c.name;renderLedgerSummary();renderLedger();renderCustInvs();}}
  renderEdits();
 }
 function numInput(id){
