@@ -4,7 +4,7 @@
 Holoo Backup Viewer Pro - داشبورد نمایش اطلاعات فایل پشتیبان هلو
 اجرا: python app.py  ->  http://127.0.0.1:8765
 """
-import base64, csv, gzip, io, json, os, re, shutil, subprocess, threading, time, webbrowser, zipfile
+import base64, csv, gzip, io, json, os, re, shutil, struct, subprocess, threading, time, webbrowser, zipfile
 from collections import defaultdict
 from decimal import Decimal, InvalidOperation
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
@@ -150,12 +150,197 @@ def fa_date(s):
         return f"{y:04d}/{mo:02d}/{d:02d}"
     return jalali(y, mo, d)
 
+def _read_schema_cols(schema_path):
+    cols = []
+    try:
+        with open(schema_path, encoding="utf-8-sig", errors="replace", newline="") as f:
+            for idx, r in enumerate(csv.DictReader(f)):
+                cname = clean_str(r.get("Column Name"))
+                dtype = clean_str(r.get("Data Type")).lower()
+                coll = clean_str(r.get("Collation"))
+                if cname:
+                    cols.append((idx, cname, dtype, coll))
+    except Exception:
+        pass
+    return cols
+
+def _mdf_object_ids(mdf_bytes):
+    obj_ids = {}
+    num_pages = len(mdf_bytes) // 8192
+    for p in range(num_pages):
+        pg = mdf_bytes[p * 8192:(p + 1) * 8192]
+        if pg[1] != 1 or struct.unpack_from("<I", pg, 24)[0] != 34:
+            continue
+        sc = struct.unpack_from("<H", pg, 22)[0]
+        if sc == 0 or sc > 2048 or 8192 - 2 * sc < 96:
+            continue
+        for i in range(sc):
+            so = struct.unpack_from("<H", pg, 8192 - 2 * (i + 1))[0]
+            if so < 96 or so >= 8184:
+                continue
+            rec = pg[so:]
+            status_a = rec[0]
+            if ((status_a >> 1) & 0x07) not in (0, 1) or not (status_a & 0x20):
+                continue
+            fix_len = struct.unpack_from("<H", rec, 2)[0]
+            if fix_len < 8 or fix_len + 2 > len(rec):
+                continue
+            oid = struct.unpack_from("<I", rec, 4)[0]
+            ncols = struct.unpack_from("<H", rec, fix_len)[0]
+            voff = fix_len + 2 + (ncols + 7) // 8
+            if voff + 2 > len(rec):
+                continue
+            vc = struct.unpack_from("<H", rec, voff)[0]
+            data_start = voff + 2 + 2 * vc
+            if vc < 1 or data_start > len(rec):
+                continue
+            vo_raw = struct.unpack_from("<H", rec, voff + 2)[0]
+            if vo_raw & 0x8000:
+                continue
+            vo = vo_raw & 0x7FFF
+            if data_start < vo <= len(rec):
+                name = clean_str(rec[data_start:vo].decode("utf-16-le", "replace").replace("\x00", ""))
+                if name:
+                    obj_ids.setdefault(name.upper(), oid)
+    return obj_ids
+
+def _extract_mdf_var_rows(mdf_bytes, oid, var_cols):
+    out = []
+    num_pages = len(mdf_bytes) // 8192
+    for p in range(num_pages):
+        pg = mdf_bytes[p * 8192:(p + 1) * 8192]
+        if pg[1] != 1 or struct.unpack_from("<I", pg, 24)[0] != oid:
+            continue
+        sc = struct.unpack_from("<H", pg, 22)[0]
+        if sc == 0 or sc > 2048 or 8192 - 2 * sc < 96:
+            continue
+        for i in range(sc):
+            so = struct.unpack_from("<H", pg, 8192 - 2 * (i + 1))[0]
+            if so < 96 or so >= 8184:
+                continue
+            rec = pg[so:]
+            status_a = rec[0]
+            if ((status_a >> 1) & 0x07) not in (0, 1):
+                continue
+            fix_len = struct.unpack_from("<H", rec, 2)[0]
+            if fix_len < 4 or fix_len + 2 > len(rec):
+                continue
+            ncols = struct.unpack_from("<H", rec, fix_len)[0]
+            nb = (ncols + 7) // 8
+            null_start = fix_len + 2
+            voff = null_start + nb
+            if not (status_a & 0x20) or voff + 2 > len(rec):
+                out.append({})
+                continue
+            vc = struct.unpack_from("<H", rec, voff)[0]
+            prev = voff + 2 + 2 * vc
+            if prev > len(rec):
+                continue
+            has_null_map = bool(status_a & 0x10)
+            row_vals = {}
+            for j in range(min(vc, len(var_cols))):
+                vo_raw = struct.unpack_from("<H", rec, voff + 2 + 2 * j)[0]
+                is_offrow = bool(vo_raw & 0x8000)
+                vo = vo_raw & 0x7FFF
+                if vo < prev or vo > len(rec):
+                    break
+                raw = rec[prev:vo]
+                prev = vo
+                schema_idx, cname, dtype, coll = var_cols[j]
+                if is_offrow or not raw:
+                    continue
+                if has_null_map and schema_idx < ncols and null_start + (schema_idx >> 3) < len(rec):
+                    if rec[null_start + (schema_idx >> 3)] & (1 << (schema_idx & 7)):
+                        continue
+                if dtype in ("nvarchar", "ntext"):
+                    val = raw.decode("utf-16-le", "replace")
+                elif dtype in ("varchar", "text"):
+                    if coll in ("53249", "1256"):
+                        val = raw.decode("cp1256", "replace")
+                    else:
+                        try:
+                            val = raw.decode("utf-8")
+                        except UnicodeDecodeError:
+                            val = raw.decode("cp1256", "replace")
+                else:
+                    continue
+                val = clean_str(val.replace("\x00", ""))
+                if val:
+                    row_vals[cname] = val
+            out.append(row_vals)
+    return out
+
+def _hydrate_wide_tables_from_mdf(tables, export_dir, schemas):
+    mdf_dir = Path(export_dir).parent / "mdf"
+    if not mdf_dir.exists():
+        return
+    mdf_files = [p for p in mdf_dir.rglob("*.mdf") if p.is_file()]
+    if not mdf_files:
+        return
+    # mssqlparser shifts/nulls variable columns in tables with > 127 columns (e.g. ARTICLE=157, CUSTOMER=138)
+    candidates = []
+    for name, t in tables.items():
+        if name not in schemas:
+            continue
+        need = len(t["cols"]) > 127
+        if not need and name.split(".")[-1].upper() == "ARTICLE" and t["rows"]:
+            need = not any(clean_str(r.get("A_Name")) for r in t["rows"])
+        if need:
+            candidates.append(name)
+    if not candidates:
+        return
+    try:
+        mdf_bytes = mdf_files[0].read_bytes()
+    except Exception:
+        return
+    obj_ids = _mdf_object_ids(mdf_bytes)
+    var_types = {"varchar", "nvarchar", "varbinary", "text", "ntext", "image"}
+    str_types = {"varchar", "nvarchar", "text", "ntext"}
+    for name in candidates:
+        short = name.split(".")[-1].upper()
+        oid = obj_ids.get(short) or obj_ids.get(name.upper())
+        if not oid:
+            continue
+        schema_cols = _read_schema_cols(schemas[name])
+        var_cols = [c for c in schema_cols if c[2] in var_types]
+        if not var_cols:
+            continue
+        mdf_rows = _extract_mdf_var_rows(mdf_bytes, oid, var_cols)
+        if not mdf_rows:
+            continue
+        str_col_names = [c[1] for c in var_cols if c[2] in str_types]
+        csv_rows = tables[name]["rows"]
+        if len(csv_rows) == len(mdf_rows):
+            for cr, mr in zip(csv_rows, mdf_rows):
+                for cn in str_col_names:
+                    cr[cn] = mr.get(cn, "")
+        elif not csv_rows:
+            all_cols = tables[name]["cols"] or [c[1] for c in schema_cols]
+            tables[name]["cols"] = all_cols
+            tables[name]["rows"] = [{c: mr.get(c, "") for c in all_cols} for mr in mdf_rows]
+        elif short == "ARTICLE":
+            by_place = {clean_str(mr.get("A_Code")): mr for mr in mdf_rows if mr.get("A_Code")}
+            matched_any = False
+            for cr in csv_rows:
+                mr = by_place.get(clean_str(cr.get("Place")))
+                if mr:
+                    matched_any = True
+                    for cn in str_col_names:
+                        cr[cn] = mr.get(cn, "")
+            if not matched_any:
+                all_cols = tables[name]["cols"] or [c[1] for c in schema_cols]
+                tables[name]["rows"] = [{c: mr.get(c, "") for c in all_cols} for mr in mdf_rows]
+
 def load_tables(export_dir):
     tables = {}
+    schemas = {}
     if not Path(export_dir).exists():
         return tables
     for csv_path in Path(export_dir).rglob("*.csv"):
-        if "user table" not in str(csv_path).lower() or csv_path.stem.lower().endswith("_schema"):
+        if "user table" not in str(csv_path).lower():
+            continue
+        if csv_path.stem.lower().endswith("_schema"):
+            schemas[csv_path.stem[:-7]] = csv_path
             continue
         try:
             with open(csv_path, encoding="utf-8-sig", errors="replace", newline="") as f:
@@ -178,6 +363,7 @@ def load_tables(export_dir):
             continue
         tables[csv_path.stem] = {"path": str(csv_path), "rows": rows,
                                  "cols": cols or (list(rows[0].keys()) if rows else [])}
+    _hydrate_wide_tables_from_mdf(tables, export_dir, schemas)
     return tables
 
 def _save_meta(filename):
@@ -561,7 +747,7 @@ def _article_row_groups():
 def invoice_items(code, typ):
     with LOCK:
         code, typ = clean_str(code), clean_str(typ)
-        art_primary, art_alt, sar_names = {}, {}, {}
+        art_primary, art_alt = {}, {}
         for rows in _article_row_groups():
             for a in rows:
                 an = _pick_article_name(a)
@@ -573,11 +759,6 @@ def invoice_items(code, typ):
                 for cf in _ART_ALT_CODE_FIELDS:
                     for ck in _code_keys(_pick(a, cf)):
                         art_alt.setdefault(ck, an)
-        for s in rows_of("SARFASL"):
-            sn = _pick(s, "Sarfasl_Name", "Name")
-            if sn:
-                for ck in _code_keys(_pick(s, "Sarfasl_Code", "Code")):
-                    sar_names.setdefault(ck, sn)
         fact_rows = _rows_ci("FACTART", "F_ART", "FAC_ART", "FACT_ART")
         typ_up = typ.upper()
         matched = [
@@ -596,7 +777,7 @@ def invoice_items(code, typ):
             ac = _pick(r, *_ART_ALL_CODE_FIELDS)
             an = _pick(r, "A_Name", "Art_Name", "ArtName", "Kala_Name", "Goods_Name", "Product_Name", "Name", "Title")
             if not an:
-                for lookup in (art_primary, art_alt, sar_names):
+                for lookup in (art_primary, art_alt):
                     for cf in _ART_ALL_CODE_FIELDS:
                         for ck in _code_keys(_pick(r, cf)):
                             if ck in lookup:

@@ -1110,7 +1110,7 @@ async function idbDel(key){
 }
 async function saveBundleCache(b){
  if(!b||!b.snapshot_gz_b64)return;
- CACHED_BUNDLE={...b,savedAt:Date.now()};
+ CACHED_BUNDLE={...b,cacheVer:2,savedAt:Date.now()};
  const ok=await idbSet('latest',CACHED_BUNDLE);
  $('clearCacheBtn').classList.toggle('hidden',!ok);
 }
@@ -1555,9 +1555,10 @@ async function invItems(code,type,num){
   ${Number(f.takhfif)>0?metaCell('تخفیف',fmt(f.takhfif)):''}
  </div>`:'';
  const missingArtTable=items.length&&items.every(i=>!i.art_name)&&
-  !Array.from($('tsel').options).some(o=>/article|kala|goods|product/i.test(o.value));
+  (!CACHED_BUNDLE||(CACHED_BUNDLE.cacheVer||1)<2||
+   !Array.from($('tsel').options).some(o=>/article|kala|goods|product/i.test(o.value)));
  const warnHtml=missingArtTable?`<div class="up-alert" style="max-width:none;margin:0 0 10px">
-  <span>جدول کالاها در داده‌های فعلی موجود نیست؛ اگر پشتیبان را قبلاً خوانده‌اید، یک‌بار فایل پشتیبان را دوباره بارگذاری کنید.</span>
+  <span>جدول کالاها در کش قبلی ناقص ذخیره شده است؛ دکمه «تغییر فایل پشتیبان» را بزنید و فایل بکاپ را یک‌بار دیگر بارگذاری کنید تا نام همه کالاها بازیابی شود.</span>
  </div>`:'';
  const tblHtml=items.length?`${warnHtml}<div class="wrap items-wrap"><table class="items-tbl"><thead><tr>
   <th>ردیف</th><th>نام کالا</th><th>تعداد</th><th>قیمت واحد</th><th>جمع</th><th class="it-cmt-h">توضیح</th></tr></thead><tbody>`+
