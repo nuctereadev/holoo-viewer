@@ -14,11 +14,12 @@ from urllib.parse import urlparse, parse_qs
 csv.field_size_limit(10 * 1024 * 1024)
 
 BASE = Path(__file__).resolve().parent
-WORK = BASE / "work"
+IS_VERCEL = bool(os.environ.get("VERCEL"))
+WORK = Path("/tmp/holoo-work") if IS_VERCEL else (BASE / "work")
 META_FILE = WORK / "meta.json"
 PORT = 8765
 STATE = {"tables": {}, "file": None, "edits": []}
-EDITS_FILE = BASE / "edits.json"
+EDITS_FILE = Path("/tmp/holoo-edits.json") if IS_VERCEL else (BASE / "edits.json")
 LOCK = threading.RLock()
 
 _TRANS_NORM = str.maketrans({
@@ -197,7 +198,14 @@ def process_backup(data, filename):
     if not binp.exists():
         raise FileNotFoundError(f"پردازشگر پیدا نشد: {binp}")
     if os.name != "nt":
-        os.chmod(binp, 0o755)
+        try:
+            os.chmod(binp, 0o755)
+        except OSError:
+            tmp_bin = Path("/tmp/mssqlparser")
+            if not tmp_bin.exists() or tmp_bin.stat().st_size != binp.stat().st_size:
+                shutil.copy2(binp, tmp_bin)
+            os.chmod(tmp_bin, 0o755)
+            binp = tmp_bin
     r = subprocess.run([str(binp), "-mtf", str(bak), "-location", str(WORK / "mdf"),
                         "-export", str(WORK / "export")],
                        capture_output=True, text=True, timeout=900)
@@ -430,6 +438,7 @@ def global_search(q):
 
 # ---------- ویرایش اسناد و فاکتورها ----------
 def _save_edits():
+    EDITS_FILE.parent.mkdir(parents=True, exist_ok=True)
     EDITS_FILE.write_text(json.dumps(STATE["edits"], ensure_ascii=False, indent=1),
                           encoding="utf-8")
 
@@ -613,7 +622,7 @@ class Handler(BaseHTTPRequestHandler):
     def do_GET(self):
         u = urlparse(self.path); q = parse_qs(u.query)
         g = lambda k: q.get(k, [""])[0]
-        if u.path == "/":
+        if u.path in ("/", "/index.html"):
             body = (BASE / "ui.html").read_bytes()
             self.send_response(200)
             self.send_header("Content-Type", "text/html; charset=utf-8")
