@@ -1,0 +1,9 @@
+work/
+edits.json
+bin/mssqlparser.exe
+__pycache__/
+*.py[cod]
+*.bak
+*.mdf
+*.ldf
+run.bat
