@@ -155,13 +155,25 @@ def load_tables(export_dir):
     if not Path(export_dir).exists():
         return tables
     for csv_path in Path(export_dir).rglob("*.csv"):
-        if "User Table" not in str(csv_path) or csv_path.stem.endswith("_schema"):
+        if "user table" not in str(csv_path).lower() or csv_path.stem.lower().endswith("_schema"):
             continue
         try:
             with open(csv_path, encoding="utf-8-sig", errors="replace", newline="") as f:
-                reader = csv.DictReader(f)
+                clean_lines = (line.replace("\x00", "") for line in f)
+                reader = csv.DictReader(clean_lines)
                 cols = list(reader.fieldnames or [])
-                rows = [r for r in reader if any(v not in (None, "", "NULL") for v in r.values())]
+                rows = []
+                while True:
+                    try:
+                        r = next(reader)
+                    except StopIteration:
+                        break
+                    except csv.Error:
+                        continue
+                    if None in r:
+                        r.pop(None, None)
+                    if any(v not in (None, "", "NULL") for v in r.values()):
+                        rows.append(r)
         except Exception:
             continue
         tables[csv_path.stem] = {"path": str(csv_path), "rows": rows,
@@ -321,7 +333,8 @@ def rows_of(name):
         return t["rows"]
     low = name.lower()
     for k, v in STATE["tables"].items():
-        if k.lower() == low:
+        kl = k.lower()
+        if kl == low or kl.endswith("." + low):
             return v["rows"]
     return []
 
@@ -340,7 +353,7 @@ def _pick(row, *keys):
             v = clean_str(row.get(k))
             if v:
                 return v
-    low_map = {str(k).lower(): v for k, v in row.items()}
+    low_map = {str(k).strip().lower(): v for k, v in row.items() if k is not None}
     for k in keys:
         v = clean_str(low_map.get(k.lower()))
         if v:
@@ -348,15 +361,30 @@ def _pick(row, *keys):
     return ""
 
 def _code_keys(val):
-    s = clean_str(val)
+    s = clean_str(val).translate(_TRANS_NORM)
     if not s:
         return []
-    keys = [s]
-    if s.endswith(".0") and s[:-2].lstrip("-").isdigit():
-        keys.append(s[:-2])
-    stripped = keys[-1].lstrip("0")
-    if stripped and stripped not in keys:
-        keys.append(stripped)
+    keys = []
+    def add(k):
+        if k and k not in keys:
+            keys.append(k)
+    add(s)
+    add(s.lower())
+    base = s[:-2] if (s.endswith(".0") and s[:-2].lstrip("-").isdigit()) else s
+    add(base)
+    add(base.lower())
+    stripped = base.lstrip("0")
+    if stripped:
+        add(stripped)
+        add(stripped.lower())
+    compact = re.sub(r"[\s\-_/]+", "", base)
+    if compact:
+        add(compact)
+        add(compact.lower())
+        c_stripped = compact.lstrip("0")
+        if c_stripped:
+            add(c_stripped)
+            add(c_stripped.lower())
     return keys
 
 def account_balances():
@@ -482,38 +510,99 @@ def invoices():
         out.sort(key=lambda x: (_date_sort_key(x["gdate"]), int(x["num"]) if x["num"].isdigit() else 0), reverse=True)
         return out
 
+_ART_PRIMARY_CODE_FIELDS = ("A_Code", "Art_Code", "Kala_Code", "Article_Code", "Goods_Code", "Product_Code")
+_ART_ALT_CODE_FIELDS = ("A_Code_C", "Code", "A_Index", "Art_Index", "A_ID", "Art_ID", "Article_ID", "Kala_ID", "ID", "BarCode", "Sarfasl_Code")
+_ART_ALL_CODE_FIELDS = _ART_PRIMARY_CODE_FIELDS + _ART_ALT_CODE_FIELDS
+_ART_NAME_FIELDS = (
+    "A_Name", "Art_Name", "ArtName", "Kala_Name", "Goods_Name", "Product_Name",
+    "A_Name_F", "A_Title", "Name", "Title", "A_Sharh", "Sharh", "FullName",
+    "Description", "Desc", "Sarfasl_Name",
+)
+_ART_SKIP_NAME_TOKENS = ("group", "grp", "unit", "vahed", "anbar", "store", "cust", "bank", "user", "pic", "img", "date", "code")
+
+def _pick_article_name(row):
+    an = _pick(row, *_ART_NAME_FIELDS)
+    if an:
+        return an
+    for k, v in row.items():
+        if k is None:
+            continue
+        kl = str(k).strip().lower()
+        if any(t in kl for t in ("name", "title", "sharh")) and not any(b in kl for b in _ART_SKIP_NAME_TOKENS):
+            val = clean_str(v)
+            if val:
+                return val
+    return ""
+
+def _article_row_groups():
+    groups = []
+    seen = set()
+    for name in ("ARTICLE", "ARTICLES", "KALA", "GOODS", "PRODUCT", "PRODUCTS", "TBL_ARTICLE", "T_ARTICLE"):
+        r = rows_of(name)
+        if r:
+            groups.append(r)
+            seen.add(name.lower())
+    for k, t in STATE["tables"].items():
+        kl = k.lower()
+        short = kl.split(".")[-1]
+        if kl in seen or short in seen or kl.endswith("_schema") or not t["rows"]:
+            continue
+        cols_low = {str(c).strip().lower() for c in (t.get("cols") or [])}
+        if any(tok in short for tok in ("article", "kala", "goods", "product")) and not any(
+            bad in short for bad in ("group", "unit", "price", "log", "setting")
+        ):
+            groups.append(t["rows"])
+            seen.add(kl)
+        elif ({"a_code", "a_name"} <= cols_low) or ({"kala_code", "kala_name"} <= cols_low):
+            groups.append(t["rows"])
+            seen.add(kl)
+    return groups
+
 def invoice_items(code, typ):
     with LOCK:
         code, typ = clean_str(code), clean_str(typ)
-        art_names = {}
-        for a in _rows_ci("ARTICLE", "ARTICLES", "KALA", "GOODS"):
-            an = _pick(a, "A_Name", "Name", "Art_Name", "ArtName", "Kala_Name", "Title", "Sarfasl_Name")
-            if not an:
-                continue
-            for cf in ("A_Code", "A_Code_C", "Code", "Art_Code", "Kala_Code", "ID"):
-                for ck in _code_keys(_pick(a, cf)):
-                    art_names.setdefault(ck, an)
+        art_primary, art_alt, sar_names = {}, {}, {}
+        for rows in _article_row_groups():
+            for a in rows:
+                an = _pick_article_name(a)
+                if not an:
+                    continue
+                for cf in _ART_PRIMARY_CODE_FIELDS:
+                    for ck in _code_keys(_pick(a, cf)):
+                        art_primary.setdefault(ck, an)
+                for cf in _ART_ALT_CODE_FIELDS:
+                    for ck in _code_keys(_pick(a, cf)):
+                        art_alt.setdefault(ck, an)
+        for s in rows_of("SARFASL"):
+            sn = _pick(s, "Sarfasl_Name", "Name")
+            if sn:
+                for ck in _code_keys(_pick(s, "Sarfasl_Code", "Code")):
+                    sar_names.setdefault(ck, sn)
         fact_rows = _rows_ci("FACTART", "F_ART", "FAC_ART", "FACT_ART")
+        typ_up = typ.upper()
         matched = [
             r for r in fact_rows
-            if _pick(r, "Fac_Code") == code and (not typ or _pick(r, "Fac_Type") == typ)
+            if _pick(r, "Fac_Code") == code and (not typ_up or _pick(r, "Fac_Type").upper() == typ_up)
         ]
         if not matched and code:
             code_set = set(_code_keys(code))
             matched = [
                 r for r in fact_rows
                 if (set(_code_keys(_pick(r, "Fac_Code"))) & code_set)
-                and (not typ or not _pick(r, "Fac_Type") or _pick(r, "Fac_Type") == typ)
+                and (not typ_up or not _pick(r, "Fac_Type") or _pick(r, "Fac_Type").upper() == typ_up)
             ]
         out = []
         for r in matched:
-            ac = _pick(r, "A_Code", "A_Code_C", "Art_Code", "Kala_Code", "Code")
-            an = _pick(r, "A_Name", "Art_Name", "ArtName", "Name", "Kala_Name")
+            ac = _pick(r, *_ART_ALL_CODE_FIELDS)
+            an = _pick(r, "A_Name", "Art_Name", "ArtName", "Kala_Name", "Goods_Name", "Product_Name", "Name", "Title")
             if not an:
-                for cf in ("A_Code", "A_Code_C", "Art_Code", "Kala_Code", "Code"):
-                    for ck in _code_keys(_pick(r, cf)):
-                        if ck in art_names:
-                            an = art_names[ck]
+                for lookup in (art_primary, art_alt, sar_names):
+                    for cf in _ART_ALL_CODE_FIELDS:
+                        for ck in _code_keys(_pick(r, cf)):
+                            if ck in lookup:
+                                an = lookup[ck]
+                                break
+                        if an:
                             break
                     if an:
                         break
