@@ -1,0 +1,19 @@
+# Local Holoo accounting backups and extracted data (private)
+work/
+edits.json
+*.bak
+*.mdf
+*.ldf
+
+# Python cache
+__pycache__/
+*.py[cod]
+*.class
+.venv/
+venv/
+
+# OS and editor files
+.DS_Store
+Thumbs.db
+.vscode/
+.idea/
