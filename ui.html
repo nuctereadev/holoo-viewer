@@ -244,7 +244,7 @@ canvas{width:100%;height:260px;display:block}
 .modal.open{display:flex}
 .modal .box{background:var(--card);color:var(--ink);border-radius:18px;padding:24px;width:100%;
  max-width:520px;max-height:90vh;overflow:auto;box-shadow:0 24px 60px rgba(0,0,0,.35)}
-.modal .box.wide{max-width:760px}
+.modal .box.wide{max-width:860px}
 .modal h2{margin:0 0 6px;font-size:19px;font-weight:900}
 .modal label{display:block;font-weight:700;margin:14px 0 5px}
 .modal input{width:100%}
@@ -254,29 +254,38 @@ canvas{width:100%;height:260px;display:block}
 .editbtn.danger:hover{background:var(--clay-bg);color:var(--clay)}
 /* ---------- receipt preview modal ---------- */
 .inv-cards{display:none}
+.stmt-toolbar{display:flex;flex-direction:column;gap:9px;margin:6px 0 12px}
+.stmt-toolbar .stmt-modes{display:flex;gap:7px;flex-wrap:wrap}
+.stmt-toolbar .stmt-actions{display:flex;gap:8px;flex-wrap:wrap;align-items:center}
+.stmt-toolbar .stmt-hint{font-size:12px;color:var(--muted);margin-inline-start:auto}
 .stmt-preview-wrap{background:var(--paper);border:1px solid var(--line);border-radius:14px;
- padding:16px;overflow:auto;max-height:62vh}
-.stmt-sheet{background:#fff;color:#0f172a;border-radius:10px;padding:18px 20px;
- box-shadow:0 6px 24px rgba(15,23,42,.1);max-width:740px;margin:0 auto;font-size:13.5px}
-.stmt-sheet .stmt{border:2px solid #0f172a;padding:18px 20px 14px}
-.stmt-sheet .stmt h1{text-align:center;font-size:22px;font-weight:900;margin:0 0 4px;color:#0f172a}
-.stmt-sheet .stmt .rule{border-bottom:2px solid #0f172a;margin-bottom:14px}
-.stmt-sheet .stmt .meta{display:grid;grid-template-columns:1fr 1fr;gap:5px 22px;font-size:13.5px;margin-bottom:14px}
-.stmt-sheet .stmt .meta .big{font-size:15.5px}
+ padding:14px;overflow:auto;max-height:62vh}
+.stmt-sheet{background:#fff;color:#0f172a;border-radius:10px;padding:14px;
+ box-shadow:0 6px 24px rgba(15,23,42,.1);width:100%;max-width:780px;margin:0 auto;font-size:13px;box-sizing:border-box}
+.stmt-sheet .stmt{border:2px solid #0f172a;padding:16px 18px 14px;width:100%;box-sizing:border-box;overflow:hidden}
+.stmt-sheet .stmt h1{text-align:center;font-size:21px;font-weight:900;margin:0 0 4px;color:#0f172a}
+.stmt-sheet .stmt .rule{border-bottom:2px solid #0f172a;margin-bottom:12px}
+.stmt-sheet .stmt .meta{display:grid;grid-template-columns:1fr 1fr;gap:5px 20px;font-size:13px;margin-bottom:12px}
+.stmt-sheet .stmt .meta .big{font-size:15px}
 .stmt-sheet .stmt table{width:100%;border-collapse:collapse;font-size:12px;min-width:0}
-.stmt-sheet .stmt .ledger{margin-top:12px;min-width:660px}
+.stmt-sheet .stmt .stmt-note{margin:12px 0 6px;font-size:12px;font-weight:800;color:#334155;
+ display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap}
+.stmt-sheet .stmt .stmt-tbl-wrap{width:100%;overflow-x:auto;margin-top:4px;-webkit-overflow-scrolling:touch}
+.stmt-sheet .stmt .ledger{margin-top:0;width:100%;min-width:560px;font-size:11.5px}
 .stmt-sheet .stmt th,.stmt-sheet .stmt td{border:1px solid #334155;padding:6px 8px;
  white-space:normal;position:static;background:#fff;color:#0f172a}
+.stmt-sheet .stmt .ledger th,.stmt-sheet .stmt .ledger td{padding:5px 6px}
+.stmt-sheet .stmt .ledger td.desc{min-width:155px}
 .stmt-sheet .stmt th{background:#f1f5f9;font-weight:900}
 .stmt-sheet .stmt .c{text-align:center;white-space:nowrap}
 .stmt-sheet .stmt .nw{white-space:nowrap}
 .stmt-sheet .stmt th.num,.stmt-sheet .stmt td.num{direction:ltr;text-align:left;white-space:nowrap;font-variant-numeric:tabular-nums}
-.stmt-sheet .stmt .balance-box{border:2px solid #0f172a;text-align:center;padding:12px;margin:14px 0;background:#f8fafc}
-.stmt-sheet .stmt .balance-box .t{font-size:15px;font-weight:900}
-.stmt-sheet .stmt .balance-box .v{font-size:25px;font-weight:900;direction:ltr;unicode-bidi:embed;margin:4px 0}
-.stmt-sheet .stmt .balance-box .u{font-size:13px;color:#475569}
+.stmt-sheet .stmt .balance-box{border:2px solid #0f172a;text-align:center;padding:11px;margin:12px 0;background:#f8fafc}
+.stmt-sheet .stmt .balance-box .t{font-size:14.5px;font-weight:900}
+.stmt-sheet .stmt .balance-box .v{font-size:clamp(19px,3.8vw,25px);font-weight:900;direction:ltr;unicode-bidi:embed;margin:4px 0}
+.stmt-sheet .stmt .balance-box .u{font-size:12.5px;color:#475569}
 .stmt-sheet .stmt .foot{margin-top:12px;font-size:12px;text-align:center;border-top:1px solid #cbd5e1;padding-top:8px;color:#475569}
-.stmt-sheet .stmt .sign{display:flex;justify-content:space-between;margin-top:24px;font-size:12.5px}
+.stmt-sheet .stmt .sign{display:flex;justify-content:space-between;flex-wrap:wrap;gap:10px 16px;margin-top:20px;font-size:12.5px}
 /* ---------- mobile strict ---------- */
 @media(max-width:900px){
  aside{display:none}
@@ -382,11 +391,18 @@ canvas{width:100%;height:260px;display:block}
  .donut .hole span{font-size:10px}
  .stat-list{min-width:160px}
  .stat-list .row{padding:6px 0;font-size:12px}
- .stmt-preview-wrap{padding:8px;max-height:58vh}
- .stmt-sheet{padding:10px}
- .stmt-sheet .stmt{padding:12px}
- .stmt-sheet .stmt .meta{grid-template-columns:1fr;font-size:12.5px}
- .stmt-sheet .stmt .balance-box .v{font-size:21px}
+ .stmt-toolbar .stmt-modes .chip{flex:1;min-width:0;padding:6px 8px;font-size:11.5px;min-height:34px}
+ .stmt-toolbar .stmt-actions{display:grid;grid-template-columns:1fr 1fr;gap:7px}
+ .stmt-toolbar .stmt-actions .btn{width:100%;padding:7px 8px;font-size:12px;min-height:36px}
+ .stmt-toolbar .stmt-hint{grid-column:1/-1;margin-inline-start:0;text-align:center;font-size:11px}
+ .stmt-preview-wrap{padding:7px;max-height:56vh}
+ .stmt-sheet{padding:8px}
+ .stmt-sheet .stmt{padding:11px 10px}
+ .stmt-sheet .stmt h1{font-size:18px}
+ .stmt-sheet .stmt .meta{grid-template-columns:1fr;font-size:12px;gap:4px}
+ .stmt-sheet .stmt .meta .big{font-size:13.5px}
+ .stmt-sheet .stmt .balance-box{padding:10px 8px;margin:10px 0}
+ .stmt-sheet .stmt .balance-box .v{font-size:19px}
  .modal{align-items:flex-end;padding:0}
  .modal .box{max-width:100%;border-radius:20px 20px 0 0;max-height:92vh;padding:16px 12px}
  .toast{bottom:74px;font-size:13px;padding:9px 16px}
@@ -476,7 +492,9 @@ canvas{width:100%;height:260px;display:block}
  .stmt .balance-box .v{font-size:33px;font-weight:900;direction:ltr;unicode-bidi:embed;
   font-variant-numeric:tabular-nums;margin:4px 0}
  .stmt .balance-box .u{font-size:14px}
- .stmt .ledger{margin-top:18px}
+ .stmt .stmt-note{margin:14px 0 6px;font-size:12.5px;font-weight:700;display:flex;justify-content:space-between}
+ .stmt .stmt-tbl-wrap{overflow:visible;margin-top:6px;border:0}
+ .stmt .ledger{margin-top:0}
  .stmt .ledger th.num,.stmt .ledger td.num,.stmt .sum th.num,.stmt .sum td.num{direction:ltr;text-align:left;white-space:nowrap;font-variant-numeric:tabular-nums}
  .stmt .meta,.stmt .sum,.stmt tr,.stmt .sign,.stmt .foot{page-break-inside:avoid;break-inside:avoid}
  .stmt .foot{margin-top:16px;font-size:13px;text-align:center;border-top:1.4px solid #000;padding-top:10px}
@@ -626,8 +644,8 @@ canvas{width:100%;height:260px;display:block}
     <div class="toolbar">
      <h2 id="ledgerTitle" style="margin:0"></h2><span class="sp"></span>
      <button class="btn ghost small" onclick="exportLedger()">دانلود گردش (CSV)</button>
-     <button class="btn ghost small" onclick="viewStatement(LEDGER_CODE,false)">مشاهده رسید خلاصه</button>
-     <button class="btn green small" onclick="viewStatement(LEDGER_CODE,true)">مشاهده رسید کامل</button>
+     <button class="btn ghost small" onclick="viewStatement(LEDGER_CODE,'summary')">مشاهده رسید خلاصه</button>
+     <button class="btn green small" onclick="viewStatement(LEDGER_CODE,'recent')">مشاهده رسید</button>
     </div>
     <div class="summary-strip" id="ledgerSummary"></div>
     <div class="toolbar">
@@ -1281,7 +1299,7 @@ function renderCust(){
   <td><b class="cust-nm">${esc(c.name)}</b><span class="mob-sub">کد ${esc(c.cust_code)} • ${c.docs} سند</span></td><td>${esc(c.cust_code)}</td><td>${esc(c.sarfasl)}</td><td>${c.docs}</td>
   <td class="num">${fmt(c.bed)}</td><td class="num">${fmt(c.bes)}</td>
   <td class="num ${b>=0?'pos':'neg'}">${fmt(Math.abs(b))}</td><td>${statusBadge(b)}</td>
-  <td><button class="editbtn" data-code="${escAttr(c.sarfasl)}" onclick="event.stopPropagation();viewStatement(this.dataset.code,true)">رسید</button></td></tr>`}).join('')
+  <td><button class="editbtn" data-code="${escAttr(c.sarfasl)}" onclick="event.stopPropagation();viewStatement(this.dataset.code,'recent')">رسید</button></td></tr>`}).join('')
   ||'<tr><td colspan="9" class="muted">طرف‌حسابی پیدا نشد.</td></tr>';
  $('custCards').innerHTML='';
 }
@@ -1471,10 +1489,17 @@ async function loadTable(p){
 
 /* ---------- مشاهده تصویر رسید و چاپ صورت‌حساب طرف‌حساب ---------- */
 let STMT_STATE=null;
-function buildStatementData(c,all,rows,full){
+function buildStatementData(c,all,rows,mode){
+ const m=(mode===false||mode==='summary')?'summary':(mode==='full'?'full':'recent');
  const isFiltered=(rows.length!==all.length);
  const tAll=ledgerTotals(all),balAll=tAll.bed-tAll.bes;
- const tShown=ledgerTotals(rows),balShown=tShown.bed-tShown.bes;
+ const hasMoreThan10=rows.length>10;
+ const shownRows=m==='summary'?[]:(m==='recent'&&hasMoreThan10?rows.slice(-10):rows);
+ const startIdx=(m==='recent'&&hasMoreThan10)?(rows.length-10):0;
+ const tShown=ledgerTotals(shownRows);
+ const balShown=tShown.bed-tShown.bes;
+ const tAllRows=ledgerTotals(rows),balAllRows=tAllRows.bed-tAllRows.bes;
+ const finalBal=isFiltered?balAllRows:balAll;
  const today=new Intl.DateTimeFormat('fa-IR-u-nu-latn',{year:'numeric',month:'2-digit',day:'2-digit'})
   .format(new Date()).replace(/-/g,'/');
  const from=rows.length?rows[0].date:'-',to=rows.length?rows[rows.length-1].date:'-';
@@ -1492,6 +1517,10 @@ function buildStatementData(c,all,rows,full){
  if(sales)summaryRows.push(['تعداد فاکتور فروش',String(sales)]);
  if(lastPay)summaryRows.push([isSupplier?'آخرین پرداخت ثبت‌شده به ایشان':'آخرین دریافت ثبت‌شده از ایشان',lastPay.date]);
  const sumRow=(label,val)=>`<tr><td>${label}</td><td class="num">${val}</td></tr>`;
+ const noteTxt=(m==='recent'&&hasMoreThan10)
+  ?`گردش حساب — ۱۰ سند آخر (از مجموع ${rows.length} سند)`
+  :`گردش حساب (${shownRows.length} سند)`;
+ const footLabel=(m==='recent'&&hasMoreThan10)?'جمع ۱۰ سند آخر':(isFiltered?'جمع ردیف‌های فیلترشده':'جمع کل');
  const html=`<div class="stmt">
   <h1>صورت‌حساب طرف‌حساب</h1><div class="rule"></div>
   <div class="meta">
@@ -1500,7 +1529,7 @@ function buildStatementData(c,all,rows,full){
    <div>کد طرف‌حساب: <b>${esc(c.cust_code)}</b></div>
    <div>بازه اسناد${isFiltered?' (فیلترشده)':''}: <b>${esc(from)} تا ${esc(to)}</b></div>
    <div>کد سرفصل: <b>${esc(c.sarfasl)}</b></div>
-   <div>تعداد سند: <b>${rows.length}${isFiltered?' از '+all.length:''}</b></div>
+   <div>تعداد کل اسناد: <b>${rows.length}${isFiltered?' از '+all.length:''}</b></div>
   </div>
   <table class="sum"><thead><tr><th>شرح</th><th class="num">مبلغ - ریال</th></tr></thead><tbody>
    ${summaryRows.map(([l,v])=>sumRow(l,v)).join('')}
@@ -1510,54 +1539,62 @@ function buildStatementData(c,all,rows,full){
    <div class="v">${fmtR(Math.abs(balAll))} ریال</div>
    <div class="u">معادل ${fmtR(Math.abs(balAll)/10)} تومان</div>
   </div>
-  ${full?`<table class="ledger"><thead><tr>
+  ${m!=='summary'?`<div class="stmt-note"><span>${noteTxt}</span>${(m==='recent'&&hasMoreThan10)?'<span>مانده کل در بخش بالا درج شده است</span>':''}</div>
+   <div class="stmt-tbl-wrap"><table class="ledger"><thead><tr>
     <th class="c">ردیف</th><th class="c">شماره سند</th><th class="c">تاریخ</th><th>شرح</th>
-    <th class="num">بدهکار - ریال</th><th class="num">بستانکار - ریال</th><th class="num">مانده کل لحظه‌ای - ریال</th><th class="c">وضعیت</th>
+    <th class="num">بدهکار - ریال</th><th class="num">بستانکار - ریال</th><th class="num">مانده لحظه‌ای - ریال</th><th class="c">وضعیت</th>
    </tr></thead><tbody>
-   ${rows.map((r,i)=>{const b=Number(r.balance);return `<tr>
-    <td class="c">${i+1}</td><td class="c">${esc(r.sanad)}</td><td class="c">${esc(r.date)}</td><td>${esc(r.comment)}</td>
+   ${shownRows.map((r,i)=>{const b=Number(r.balance);return `<tr>
+    <td class="c">${startIdx+i+1}</td><td class="c">${esc(r.sanad)}</td><td class="c">${esc(r.date)}</td><td class="desc">${esc(r.comment)}</td>
     <td class="num">${Number(r.bed)?fmtR(r.bed):'-'}</td>
     <td class="num">${Number(r.bes)?fmtR(r.bes):'-'}</td>
     <td class="num">${fmtR(Math.abs(b))}</td>
     <td class="c">${b>0?'بدهکار':b<0?'بستانکار':'تسویه'}</td></tr>`}).join('')}
    </tbody><tfoot><tr>
-    <td colspan="4"><b>${isFiltered?'جمع ردیف‌های فیلترشده':'جمع کل'}</b></td>
+    <td colspan="4"><b>${footLabel}</b></td>
     <td class="num"><b>${fmtR(tShown.bed)}</b></td>
     <td class="num"><b>${fmtR(tShown.bes)}</b></td>
-    <td class="num"><b>${fmtR(Math.abs(isFiltered?balShown:balAll))}</b></td>
-    <td class="c"><b>${(isFiltered?balShown:balAll)>0?'بدهکار':(isFiltered?balShown:balAll)<0?'بستانکار':'تسویه'}</b></td>
-   </tr></tfoot></table>`:''}
+    <td class="num"><b>${fmtR(Math.abs(finalBal))}</b></td>
+    <td class="c"><b>${finalBal>0?'بدهکار':finalBal<0?'بستانکار':'تسویه'}</b></td>
+   </tr></tfoot></table></div>`:''}
   <div class="sign"><span>امضای صادرکننده: ....................</span>
    <span>امضای طرف‌حساب: ....................</span></div>
   <div class="foot">بر اساس فایل پشتیبان حسابداری هلو — ${esc(DASH?DASH.file:'')}</div>
  </div>`;
- return {c,all,rows,full,isFiltered,tAll,balAll,tShown,balShown,today,from,to,buys,sales,isSupplier,lastPay,status,summaryRows,html};
+ return {c,all,rows,mode:m,hasMoreThan10,isFiltered,tAll,balAll,tShown,balShown,finalBal,today,from,to,buys,sales,isSupplier,lastPay,status,summaryRows,html};
 }
 function renderStmtModal(){
- const d=buildStatementData(STMT_STATE.c,STMT_STATE.all,STMT_STATE.rows,STMT_STATE.full);
+ const d=buildStatementData(STMT_STATE.c,STMT_STATE.all,STMT_STATE.rows,STMT_STATE.mode);
  STMT_STATE.last=d;
  $('printArea').innerHTML=d.html;
- const body=`<div class="toolbar" style="margin:6px 0 12px">
-   <div class="chips" style="flex:1">
-    <button type="button" class="chip ${!STMT_STATE.full?'on':''}" onclick="STMT_STATE.full=false;renderStmtModal()">نمای خلاصه</button>
-    <button type="button" class="chip ${STMT_STATE.full?'on':''}" onclick="STMT_STATE.full=true;renderStmtModal()">نمای کامل (${STMT_STATE.rows.length} سند)</button>
+ const n=STMT_STATE.rows.length;
+ const recentChipLabel=d.hasMoreThan10?'۱۰ سند آخر':`همه اسناد (${n})`;
+ const body=`<div class="stmt-toolbar">
+   <div class="stmt-modes">
+    <button type="button" class="chip ${d.mode==='summary'?'on':''}" onclick="STMT_STATE.mode='summary';renderStmtModal()">نمای خلاصه</button>
+    <button type="button" class="chip ${d.mode==='recent'?'on':''}" onclick="STMT_STATE.mode='recent';renderStmtModal()">${recentChipLabel}</button>
+    ${d.hasMoreThan10?`<button type="button" class="chip ${d.mode==='full'?'on':''}" onclick="STMT_STATE.mode='full';renderStmtModal()">همه اسناد (${n})</button>`:''}
    </div>
-   <button type="button" class="btn green small" onclick="downloadReceiptPng()">دانلود تصویر رسید (PNG)</button>
-   <button type="button" class="btn ghost small" onclick="window.print()">چاپ / ذخیره PDF</button>
+   <div class="stmt-actions">
+    <button type="button" class="btn green small" onclick="downloadReceiptPng()">دانلود تصویر رسید (PNG)</button>
+    <button type="button" class="btn ghost small" onclick="window.print()">چاپ / ذخیره PDF</button>
+    ${d.hasMoreThan10&&d.mode!=='summary'?'<span class="stmt-hint">تصویر PNG به‌صورت جمع‌وجور ۱۰ سند آخر را نمایش می‌دهد</span>':''}
+   </div>
   </div>
   <div class="stmt-preview-wrap"><div class="stmt-sheet">${d.html}</div></div>`;
  openModal('پیش‌نمایش رسید طرف‌حساب — '+d.c.name,body,null,true);
 }
-async function viewStatement(code,full){
+async function viewStatement(code,mode='recent'){
  const c=CUST.find(x=>x.sarfasl===code);
  if(!c)return toast('اول فایل پشتیبان را بخوانید');
+ const m=(mode===false||mode==='summary')?'summary':(mode==='full'?'full':'recent');
  const isCurrent=(code===LEDGER_CODE&&LEDGER.length);
  const all=isCurrent?LEDGER:await (await apiFetch('/api/ledger?code='+encodeURIComponent(code))).json();
- const rows=(full&&isCurrent)?ledgerFiltered():all;
- STMT_STATE={c,all,rows,full:!!full};
+ const rows=(m!=='summary'&&isCurrent)?ledgerFiltered():all;
+ STMT_STATE={c,all,rows,mode:m};
  renderStmtModal();
 }
-function printStatement(code,full){return viewStatement(code,full);}
+function printStatement(code,mode='recent'){return viewStatement(code,mode);}
 function wrapCanvasText(ctx,text,maxW){
  const str=String(text||'').trim();
  if(!str)return ['-'];
@@ -1586,47 +1623,59 @@ async function downloadReceiptPng(){
  if(!STMT_STATE||!STMT_STATE.last)return;
  const d=STMT_STATE.last;
  if(document.fonts&&document.fonts.ready)await document.fonts.ready;
+ const showTable=d.mode!=='summary';
+ const pngRows=showTable?d.rows.slice(-10):[];
+ const pngStartIdx=showTable&&d.rows.length>10?(d.rows.length-10):0;
+ const pngTotals=ledgerTotals(pngRows);
+ const isLimited=showTable&&d.rows.length>10;
+
  const W=1120,padX=44,tableW=W-padX*2;
  const scratch=document.createElement('canvas').getContext('2d');
- scratch.font='400 12.5px Vazirmatn, Tahoma';
+ scratch.direction='rtl';
 
  // ستون‌ها از راست به چپ در بازه x = 44 .. 1076 (جمع عرض: 1032)
  const cols=[
-  {k:'idx',label:'ردیف',w:52,align:'center'},
-  {k:'sanad',label:'شماره سند',w:80,align:'center'},
+  {k:'idx',label:'ردیف',w:50,align:'center'},
+  {k:'sanad',label:'شماره سند',w:84,align:'center'},
   {k:'date',label:'تاریخ',w:102,align:'center'},
-  {k:'comment',label:'شرح',w:350,align:'right'},
-  {k:'bed',label:'بدهکار (ریال)',w:130,align:'left'},
-  {k:'bes',label:'بستانکار (ریال)',w:130,align:'left'},
-  {k:'bal',label:'مانده (ریال)',w:130,align:'left'},
-  {k:'st',label:'وضعیت',w:58,align:'center'}
+  {k:'comment',label:'شرح',w:342,align:'right'},
+  {k:'bed',label:'بدهکار (ریال)',w:126,align:'left'},
+  {k:'bes',label:'بستانکار (ریال)',w:126,align:'left'},
+  {k:'bal',label:'مانده (ریال)',w:128,align:'left'},
+  {k:'st',label:'وضعیت',w:74,align:'center'}
  ];
  let rx=W-padX;
  for(const c of cols){c.x2=rx;c.x1=rx-c.w;rx=c.x1;}
 
+ scratch.font='700 14.5px Vazirmatn, Tahoma';
+ const nameLines=wrapCanvasText(scratch,'نام طرف‌حساب: '+d.c.name,630);
+ const metaStartY=104;
+ const metaRow2Y=metaStartY+Math.max(1,nameLines.length)*24+4;
+ const sy=metaRow2Y+32;
+
  const sumRowH=32;
  const sumTableH=34+d.summaryRows.length*sumRowH;
- const balY=166+sumTableH+18;
- const tblStartY=balY+110+20;
+ const balY=sy+sumTableH+18;
+ const noteY=balY+110+26;
+ const tblStartY=showTable?(noteY+18):balY+110+16;
 
- const lineH=19,cellPadY=10;
- const maxBudgetH=14500;
- let laidRows=[],totalRowsH=0,truncated=0;
- if(d.full&&d.rows.length){
-  for(let i=0;i<d.rows.length;i++){
-   const r=d.rows[i];
-   const lines=wrapCanvasText(scratch,r.comment||'-',cols[3].w-16);
-   const h=Math.max(32,lines.length*lineH+cellPadY*2);
-   if(tblStartY+38+totalRowsH+h+36+130>maxBudgetH){truncated=d.rows.length-i;break;}
-   laidRows.push({r,num:i+1,lines,h});
+ scratch.font='400 12.5px Vazirmatn, Tahoma';
+ const lineH=20,cellPadY=9;
+ const laidRows=[];
+ let totalRowsH=0;
+ if(showTable&&pngRows.length){
+  for(let i=0;i<pngRows.length;i++){
+   const r=pngRows[i];
+   const lines=wrapCanvasText(scratch,r.comment||'-',cols[3].w-20);
+   const h=Math.max(34,lines.length*lineH+cellPadY*2);
+   laidRows.push({r,num:pngStartIdx+i+1,lines,h});
    totalRowsH+=h;
   }
  }
- const truncH=truncated?30:0;
- const ledgerBlockH=d.full?(d.rows.length?(38+totalRowsH+36+truncH):38):0;
- const footTop=tblStartY+ledgerBlockH+(d.full?24:6);
- const H=footTop+94;
- const dpr=H*2<=15500?2:(H*1.5<=15500?1.5:1);
+ const ledgerBlockH=showTable?(pngRows.length?(38+totalRowsH+36):38):0;
+ const footTop=tblStartY+ledgerBlockH+(showTable?24:4);
+ const H=footTop+92;
+ const dpr=2;
 
  const cv=document.createElement('canvas');
  cv.width=Math.round(W*dpr); cv.height=Math.round(H*dpr);
@@ -1645,13 +1694,12 @@ async function downloadReceiptPng(){
 
  ctx.font='700 14.5px Vazirmatn, Tahoma';
  ctx.textAlign='right';
- ctx.fillText('نام طرف‌حساب: '+d.c.name,W-padX,104);
- ctx.fillText('کد طرف‌حساب: '+d.c.cust_code+'   |   سرفصل: '+d.c.sarfasl,W-padX,132);
+ nameLines.forEach((ln,idx)=>ctx.fillText(ln,W-padX,metaStartY+idx*24));
+ ctx.fillText('کد طرف‌حساب: '+d.c.cust_code+'   |   سرفصل: '+d.c.sarfasl,W-padX,metaRow2Y,630);
  ctx.textAlign='left';
- ctx.fillText('تاریخ گزارش: '+d.today,padX,104);
- ctx.fillText('بازه: '+d.from+' تا '+d.to+' ('+d.rows.length+(d.isFiltered?' از '+d.all.length:'')+' سند)',padX,132);
+ ctx.fillText('تاریخ گزارش: '+d.today,padX,metaStartY,360);
+ ctx.fillText('بازه: '+d.from+' تا '+d.to+' ('+d.rows.length+(d.isFiltered?' از '+d.all.length:'')+' سند)',padX,metaRow2Y,380);
 
- const sy=166;
  ctx.fillStyle='#f1f5f9'; ctx.fillRect(padX,sy,tableW,34);
  ctx.strokeStyle='#64748b'; ctx.lineWidth=1; ctx.strokeRect(padX,sy,tableW,sumTableH);
  ctx.fillStyle='#0f172a'; ctx.font='700 13.5px Vazirmatn, Tahoma';
@@ -1662,20 +1710,28 @@ async function downloadReceiptPng(){
   if(idx%2===1){ctx.fillStyle='#f8fafc';ctx.fillRect(padX,ry,tableW,sumRowH);}
   ctx.strokeStyle='#cbd5e1';ctx.beginPath();ctx.moveTo(padX,ry);ctx.lineTo(W-padX,ry);ctx.stroke();
   ctx.fillStyle='#0f172a';
-  ctx.textAlign='right';ctx.font='400 13.5px Vazirmatn, Tahoma';ctx.fillText(lbl,W-padX-12,ry+sumRowH/2);
-  ctx.textAlign='left';ctx.font='700 13.5px Vazirmatn, Tahoma';ctx.fillText(val,padX+12,ry+sumRowH/2);
+  ctx.textAlign='right';ctx.font='400 13.5px Vazirmatn, Tahoma';ctx.fillText(lbl,W-padX-12,ry+sumRowH/2,tableW-230);
+  ctx.textAlign='left';ctx.font='700 13.5px Vazirmatn, Tahoma';ctx.fillText(val,padX+12,ry+sumRowH/2,200);
  });
 
  ctx.fillStyle='#f8fafc'; ctx.fillRect(padX,balY,tableW,110);
  ctx.strokeStyle='#0f172a'; ctx.lineWidth=2; ctx.strokeRect(padX,balY,tableW,110);
  ctx.fillStyle='#0f172a'; ctx.textAlign='center';
- ctx.font='900 17px Vazirmatn, Tahoma'; ctx.fillText(d.status,W/2,balY+27);
- ctx.font='900 28px Vazirmatn, Tahoma'; ctx.fillText(fmtR(Math.abs(d.balAll))+' ریال',W/2,balY+62);
+ ctx.font='900 17px Vazirmatn, Tahoma'; ctx.fillText(d.status,W/2,balY+27,tableW-24);
+ ctx.font='900 28px Vazirmatn, Tahoma'; ctx.fillText(fmtR(Math.abs(d.balAll))+' ریال',W/2,balY+62,tableW-24);
  ctx.fillStyle='#475569'; ctx.font='700 13.5px Vazirmatn, Tahoma';
- ctx.fillText('معادل '+fmtR(Math.abs(d.balAll)/10)+' تومان',W/2,balY+92);
+ ctx.fillText('معادل '+fmtR(Math.abs(d.balAll)/10)+' تومان',W/2,balY+92,tableW-24);
 
  let y=tblStartY;
- if(d.full&&laidRows.length){
+ if(showTable&&laidRows.length){
+  ctx.fillStyle='#334155'; ctx.font='700 13px Vazirmatn, Tahoma';
+  ctx.textAlign='right';
+  ctx.fillText(isLimited?`گردش حساب — ۱۰ سند آخر (از مجموع ${d.rows.length} سند)`:`گردش حساب (${pngRows.length} سند)`,W-padX,noteY);
+  if(isLimited){
+   ctx.fillStyle='#64748b'; ctx.font='400 12px Vazirmatn, Tahoma';
+   ctx.textAlign='left';
+   ctx.fillText('مانده کل حساب در کادر بالا درج شده است',padX,noteY);
+  }
   const drawVLines=(top,h,color)=>{
    ctx.strokeStyle=color;ctx.lineWidth=1;
    for(let j=1;j<cols.length;j++){
@@ -1689,8 +1745,8 @@ async function downloadReceiptPng(){
   ctx.fillStyle='#0f172a'; ctx.font='900 12.5px Vazirmatn, Tahoma';
   for(const col of cols){
    ctx.textAlign=col.align;
-   const tx=col.align==='center'?(col.x1+col.x2)/2:(col.align==='right'?col.x2-8:col.x1+8);
-   ctx.fillText(col.label,tx,y+19);
+   const tx=col.align==='center'?(col.x1+col.x2)/2:(col.align==='right'?col.x2-10:col.x1+10);
+   ctx.fillText(col.label,tx,y+19,col.w-12);
   }
   y+=38;
   for(let idx=0;idx<laidRows.length;idx++){
@@ -1703,41 +1759,37 @@ async function downloadReceiptPng(){
    ctx.fillStyle='#0f172a'; ctx.font='400 12.5px Vazirmatn, Tahoma';
    const cy=y+h/2;
    ctx.textAlign='center';
-   ctx.fillText(String(num),(cols[0].x1+cols[0].x2)/2,cy);
-   ctx.fillText(String(r.sanad||'-'),(cols[1].x1+cols[1].x2)/2,cy);
-   ctx.fillText(String(r.date||'-'),(cols[2].x1+cols[2].x2)/2,cy);
+   ctx.fillText(String(num),(cols[0].x1+cols[0].x2)/2,cy,cols[0].w-10);
+   ctx.fillText(String(r.sanad||'-'),(cols[1].x1+cols[1].x2)/2,cy,cols[1].w-10);
+   ctx.fillText(String(r.date||'-'),(cols[2].x1+cols[2].x2)/2,cy,cols[2].w-10);
    ctx.textAlign='right';
-   lines.forEach((ln,li)=>ctx.fillText(ln,cols[3].x2-8,y+cellPadY+lineH/2+li*lineH));
+   lines.forEach((ln,li)=>ctx.fillText(ln,cols[3].x2-10,y+cellPadY+lineH/2+li*lineH));
    ctx.textAlign='left';
-   ctx.fillText(Number(r.bed)?fmtR(r.bed):'-',cols[4].x1+8,cy);
-   ctx.fillText(Number(r.bes)?fmtR(r.bes):'-',cols[5].x1+8,cy);
+   ctx.fillText(Number(r.bed)?fmtR(r.bed):'-',cols[4].x1+10,cy,cols[4].w-14);
+   ctx.fillText(Number(r.bes)?fmtR(r.bes):'-',cols[5].x1+10,cy,cols[5].w-14);
    ctx.font='700 12.5px Vazirmatn, Tahoma';
    ctx.fillStyle=b>0?'#0f766e':(b<0?'#be123c':'#0f172a');
-   ctx.fillText(fmtR(Math.abs(b)),cols[6].x1+8,cy);
+   ctx.fillText(fmtR(Math.abs(b)),cols[6].x1+10,cy,cols[6].w-14);
    ctx.textAlign='center';
-   ctx.fillText(b>0?'بدهکار':b<0?'بستانکار':'تسویه',(cols[7].x1+cols[7].x2)/2,cy);
+   ctx.fillText(b>0?'بدهکار':b<0?'بستانکار':'تسویه',(cols[7].x1+cols[7].x2)/2,cy,cols[7].w-10);
    y+=h;
   }
-  const fBal=d.isFiltered?d.balShown:d.balAll;
+  const fBal=d.finalBal;
   ctx.fillStyle='#f1f5f9'; ctx.fillRect(padX,y,tableW,36);
   ctx.strokeStyle='#334155'; ctx.lineWidth=1.2; ctx.strokeRect(padX,y,tableW,36);
   for(let j=4;j<cols.length;j++){
    const x=cols[j].x2;ctx.beginPath();ctx.moveTo(x,y);ctx.lineTo(x,y+36);ctx.stroke();
   }
   ctx.fillStyle='#0f172a'; ctx.font='900 12.5px Vazirmatn, Tahoma';
-  ctx.textAlign='right'; ctx.fillText(d.isFiltered?'جمع ردیف‌های فیلترشده':'جمع کل',cols[0].x2-10,y+18);
+  ctx.textAlign='right'; ctx.fillText(isLimited?'جمع ۱۰ سند آخر':(d.isFiltered?'جمع ردیف‌های فیلترشده':'جمع کل'),cols[0].x2-10,y+18);
   ctx.textAlign='left';
-  ctx.fillText(fmtR(d.tShown.bed),cols[4].x1+8,y+18);
-  ctx.fillText(fmtR(d.tShown.bes),cols[5].x1+8,y+18);
-  ctx.fillText(fmtR(Math.abs(fBal)),cols[6].x1+8,y+18);
+  ctx.fillText(fmtR(pngTotals.bed),cols[4].x1+10,y+18,cols[4].w-14);
+  ctx.fillText(fmtR(pngTotals.bes),cols[5].x1+10,y+18,cols[5].w-14);
+  ctx.fillText(fmtR(Math.abs(fBal)),cols[6].x1+10,y+18,cols[6].w-14);
   ctx.textAlign='center';
-  ctx.fillText(fBal>0?'بدهکار':fBal<0?'بستانکار':'تسویه',(cols[7].x1+cols[7].x2)/2,y+18);
+  ctx.fillText(fBal>0?'بدهکار':fBal<0?'بستانکار':'تسویه',(cols[7].x1+cols[7].x2)/2,y+18,cols[7].w-10);
   y+=36;
-  if(truncated){
-   ctx.fillStyle='#64748b'; ctx.textAlign='center'; ctx.font='700 12px Vazirmatn, Tahoma';
-   ctx.fillText(`... و ${truncated} سند دیگر (برای نسخه کامل از دکمه چاپ / PDF استفاده کنید)`,W/2,y+18);
-  }
- }else if(d.full){
+ }else if(showTable){
   ctx.fillStyle='#64748b'; ctx.textAlign='center'; ctx.font='700 13px Vazirmatn, Tahoma';
   ctx.fillText('سندی در این بازه ثبت نشده است.',W/2,y+18);
  }
@@ -1748,13 +1800,13 @@ async function downloadReceiptPng(){
  ctx.strokeStyle='#cbd5e1'; ctx.lineWidth=1;
  ctx.beginPath(); ctx.moveTo(padX,footTop+42); ctx.lineTo(W-padX,footTop+42); ctx.stroke();
  ctx.fillStyle='#64748b'; ctx.textAlign='center'; ctx.font='400 12px Vazirmatn, Tahoma';
- ctx.fillText('بر اساس فایل پشتیبان حسابداری هلو — '+(DASH?DASH.file:''),W/2,footTop+64);
+ ctx.fillText('بر اساس فایل پشتیبان حسابداری هلو — '+(DASH?DASH.file:''),W/2,footTop+64,tableW);
 
  const a=document.createElement('a');
  a.href=cv.toDataURL('image/png');
  a.download='رسید-'+d.c.name.replace(/\s+/g,'-')+'.png';
  a.click();
- toast('تصویر رسید دانلود شد');
+ toast(isLimited?'تصویر رسید (۱۰ سند آخر) دانلود شد':'تصویر رسید دانلود شد');
 }
 
 /* ---------- ویرایش‌ها ---------- */
